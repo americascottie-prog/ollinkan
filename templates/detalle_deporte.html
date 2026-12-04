@@ -1,20 +1,11 @@
-{# Detalle de un deporte: copia de bocetos/3 · Detalle de deporte.
-   La misma plantilla sirve para los 11 deportes; los datos vienen de datos.py #}
+{# Detalle de un deporte: copia de bocetos/3; sirve para los 11 (datos.py) #}
 {% extends "base.html" %}
 
 {% block titulo %}Ollinkan - {{ deporte.nombre }}{% endblock %}
 
 {% block contenido %}
 
-{% if con_entrada %}
-    <!-- ===== Animación de entrada (solo si venimos de una tarjeta del test) =====
-         El color del punto depende de la categoría ("En equipo" -> cat-en-equipo...) -->
-    {% set color_entrada = "cat-" + deporte.categoria|lower|replace(' ', '-') %}
-    {% include "_entrada.html" %}
-{% endif %}
-
-<!-- Con la clase "con-entrada", cada bloque de la página entra deslizándose -->
-<div class="contenedor angosto {% if con_entrada %}con-entrada{% endif %}">
+<div class="contenedor angosto">
 
     <!-- Migas: dónde estamos -->
     <p class="migas">
@@ -37,18 +28,6 @@
                 <span class="etiqueta">{{ deporte.categoria }}</span>
             </div>
             <p class="detalle-descripcion">{{ deporte.descripcion_larga }}</p>
-
-            <!-- Tabla de horarios y datos -->
-            <section class="card detalle-tarjeta">
-                <h2 class="detalle-subtitulo">Horarios y datos</h2>
-                <table class="tabla-datos">
-                    <tr><th>Días</th><td>{{ deporte.dias }}</td></tr>
-                    <tr><th>Horario</th><td>{{ deporte.horario }}</td></tr>
-                    <tr><th>Edades</th><td>{{ deporte.edades }}</td></tr>
-                    <tr><th>Entrenador</th><td>{{ deporte.entrenador }}</td></tr>
-                    <tr><th>Lugar</th><td>{{ deporte.lugar }}</td></tr>
-                </table>
-            </section>
 
             <!-- Lista de beneficios -->
             <section class="card detalle-tarjeta">

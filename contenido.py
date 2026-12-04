@@ -1,21 +1,10 @@
-# Contenido de las páginas que abren las 6 tarjetas de color del Inicio.
-#
-# Todos los datos vienen de estudios y encuestas reales. Cada dato lleva
-# "fuente": el número de la fuente en la lista "fuentes" de su página
-# (se ve como [1], [2]... y la lista completa va al final de la página).
-#
-# Las fotos todavía no existen. Cada página dice qué archivo busca; mientras
-# no esté, se ve el recuadro rayado (.relleno) con el nombre del archivo.
-# Para poner una foto, guárdala en static/img/ con ESE nombre exacto.
+# Páginas de las tarjetas del Inicio. Datos reales; "fuente" es su número en "fuentes" ([1], [2]...).
+# Las fotos que faltan se ven rayadas con su nombre: guárdalas en static/img/ con ESE nombre.
 
 
-# ==========================================
-# Fotos (todavía pendientes)
-# ==========================================
+# ===== Fotos (todavía pendientes) =====
 
-# Fotos de los equipos del deportivo -> página /comunidad
-# Carpeta: static/img/comunidad/
-# "deporte" es el slug de datos.py: la foto lleva a la página de ese deporte.
+# Fotos de los equipos (/comunidad, static/img/comunidad/); "deporte" es el slug de datos.py
 FOTOS_COMUNIDAD = [
     {"archivo": "comunidad/equipo_futbol.jpg",        "titulo": "Equipo de Fútbol",        "deporte": "futbol"},         # 1
     {"archivo": "comunidad/equipo_basquetbol.jpg",    "titulo": "Equipo de Básquetbol",    "deporte": "basquetbol"},     # 2
@@ -46,9 +35,7 @@ FOTOS_TEPALCATES = [
 ]
 
 
-# ==========================================
-# Fuentes (se repiten en varias páginas)
-# ==========================================
+# ===== Fuentes (se repiten en varias páginas) =====
 
 F_OMS_ACTIVIDAD = {
     "cita": "Organización Mundial de la Salud (2026). Actividad física. Nota descriptiva.",
@@ -110,17 +97,8 @@ AYUDA = {
 }
 
 
-# ==========================================
-# Página: Mejora tu salud (/salud)
-# ==========================================
-# Secciones que puede tener una página (todas son opcionales):
-#   cifras          -> números grandes
-#   beneficios      -> tarjetas con un beneficio cada una
-#   pasos           -> infografía: pasos numerados con flechas
-#   barras          -> tabla con barras (un valor por fila)
-#   comparacion     -> tabla con barras (dos años por fila)
-#   recomendaciones -> lista de recomendaciones
-#   nota            -> recuadro con una aclaración importante
+# ===== Página: Mejora tu salud (/salud) =====
+# Secciones opcionales: cifras, beneficios, pasos, barras, comparacion, recomendaciones y nota
 
 PAGINA_SALUD = {
     "clave": "salud",
@@ -170,9 +148,7 @@ PAGINA_SALUD = {
 }
 
 
-# ==========================================
-# Página: Fortalece tu mente (/salud-mental)
-# ==========================================
+# ===== Página: Fortalece tu mente (/salud-mental) =====
 
 PAGINA_MENTE = {
     "clave": "mente",
@@ -224,9 +200,7 @@ PAGINA_MENTE = {
 }
 
 
-# ==========================================
-# Página: Previene adicciones (/prevencion)
-# ==========================================
+# ===== Página: Previene adicciones (/prevencion) =====
 
 PAGINA_PREVENCION = {
     "clave": "prevencion",
@@ -289,9 +263,7 @@ PAGINA_PREVENCION = {
 }
 
 
-# ==========================================
-# Galerías: Conoce la comunidad y Conoce el Tepalcates
-# ==========================================
+# ===== Galerías: Conoce la comunidad y Conoce el Tepalcates =====
 
 PAGINA_COMUNIDAD = {
     "titulo": "Conoce la comunidad",

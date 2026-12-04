@@ -55,7 +55,7 @@ se ejecuta la app. Para empezar de cero, detén el servidor y borra ese archivo.
 
 ## Pruebas
 
-En la carpeta `tests/` hay 31 pruebas automáticas (con `unittest`, que ya viene
+En la carpeta `tests/` hay 28 pruebas automáticas (con `unittest`, que ya viene
 con Python). Usan una base de datos temporal, así que no cambian los datos reales.
 Para correrlas, desde la carpeta del proyecto:
 
@@ -85,7 +85,6 @@ python app.py
 
 | Dirección | Qué es |
 |---|---|
-| `/bienvenida` | Entrada con la mariposa del logo (sale la primera vez que se abre `/`) |
 | `/` | Inicio (muestra los 3 avisos más recientes) |
 | `/deportes` | Las 11 disciplinas (`?tipo=combate`, `equipo` o `individual`) |
 | `/deportes/<deporte>` y `/deportes/<deporte>/requisitos` | Detalle y requisitos de un deporte |
@@ -115,7 +114,6 @@ olllinkan/
 ├── app.py              # Aplicación Flask y rutas
 ├── database.py         # Base de datos (sqlite3): inscripciones, administradores y anuncios
 ├── datos.py            # Los 11 deportes y las preguntas del test
-├── vuelo.py            # Ruta de la mariposa de la bienvenida
 ├── contenido.py        # Textos, datos, fuentes y fotos de las tarjetas del Inicio
 ├── requirements.txt    # Librerías necesarias (Flask y Flask-WTF)
 ├── tests/              # Pruebas automáticas (python -m unittest -v)

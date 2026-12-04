@@ -28,7 +28,6 @@ database.CARPETA = CARPETA_TEMPORAL
 database.RUTA_BD = os.path.join(CARPETA_TEMPORAL, "inicio.db")
 
 import app as aplicacion
-import vuelo
 from datos import DEPORTES, PREGUNTAS
 
 app = aplicacion.app
@@ -87,7 +86,6 @@ class PruebaBase(unittest.TestCase):
 class PruebasPaginas(PruebaBase):
 
     def test_paginas_publicas_abren(self):
-        self.cliente.get("/bienvenida")   # para que "/" no mande a la bienvenida
         for url in ["/", "/deportes", "/deportes/natacion", "/deportes/natacion/requisitos",
                     "/tu-deporte", "/inscripcion", "/avisos", "/salud", "/salud-mental",
                     "/prevencion", "/comunidad", "/tepalcates", "/admin/login"]:
@@ -102,39 +100,17 @@ class PruebasPaginas(PruebaBase):
         html = self.html("/deportes?tipo=equipo")
         self.assertEqual(html.count('class="tarjeta-deporte-nombre"'), 4)
 
+    def test_inicio_abre_directo(self):
+        # Ya no hay bienvenida: "/" muestra el Inicio a la primera
+        self.assertEqual(self.cliente.get("/").status_code, 200)
+        self.assertEqual(self.cliente.get("/bienvenida").status_code, 404)
+
     def test_deporte_que_no_existe_da_404(self):
         self.assertEqual(self.cliente.get("/deportes/patinaje").status_code, 404)
 
 
 # ==========================================
-# 2. Bienvenida
-# ==========================================
-
-class PruebasBienvenida(PruebaBase):
-
-    def test_primera_visita_manda_a_la_bienvenida(self):
-        respuesta = self.cliente.get("/")
-        self.assertEqual(respuesta.status_code, 302)
-        self.assertIn("/bienvenida", respuesta.location)
-
-    def test_despues_de_la_bienvenida_abre_el_inicio(self):
-        self.cliente.get("/bienvenida")
-        self.assertEqual(self.cliente.get("/").status_code, 200)
-
-    def test_si_entra_por_otra_pagina_no_ve_la_bienvenida(self):
-        self.cliente.get("/avisos")
-        self.assertEqual(self.cliente.get("/").status_code, 200)
-
-    def test_ruta_de_la_mariposa(self):
-        datos = vuelo.ruta_al_azar()
-        self.assertTrue(datos["ruta"].startswith("M "))
-        self.assertGreater(datos["duracion"], 0)
-        self.assertEqual(len(datos["retrasos"]), 8)        # una por letra de OLLINKAN
-        self.assertEqual(datos["retrasos"], sorted(datos["retrasos"]))   # de izquierda a derecha
-
-
-# ==========================================
-# 3. Encuesta "Encuentra tu deporte"
+# 2. Encuesta "Encuentra tu deporte"
 # ==========================================
 
 class PruebasEncuesta(PruebaBase):
@@ -164,7 +140,7 @@ class PruebasEncuesta(PruebaBase):
 
 
 # ==========================================
-# 4. Inscripción
+# 3. Inscripción
 # ==========================================
 
 class PruebasInscripcion(PruebaBase):
@@ -205,7 +181,7 @@ class PruebasInscripcion(PruebaBase):
 
 
 # ==========================================
-# 5. Seguridad: CSRF y acceso del administrador
+# 4. Seguridad: CSRF y acceso del administrador
 # ==========================================
 
 class PruebasSeguridad(PruebaBase):
@@ -222,7 +198,7 @@ class PruebasSeguridad(PruebaBase):
         self.assertIn("Usuario o contraseña incorrectos.", html)
 
     def test_sin_sesion_el_panel_manda_al_login(self):
-        for url in ["/admin", "/admin/anuncios", "/admin/anuncios/1/editar"]:
+        for url in ["/admin", "/admin/anuncios/1/editar"]:
             with self.subTest(url=url):
                 respuesta = self.cliente.get(url)
                 self.assertEqual(respuesta.status_code, 302)
@@ -246,7 +222,7 @@ class PruebasSeguridad(PruebaBase):
 
 
 # ==========================================
-# 6. Anuncios: CRUD (crear, leer, editar y eliminar)
+# 5. Anuncios: CRUD (crear, leer, editar y eliminar)
 # ==========================================
 
 class PruebasAnuncios(PruebaBase):

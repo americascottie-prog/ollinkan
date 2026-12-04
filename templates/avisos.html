@@ -1,5 +1,4 @@
-{# Avisos: copia de bocetos/5 · Avisos, con los anuncios reales de la base de datos.
-   Agregados por pedido del usuario: filtro por tipo y páginas de 10 en 10. #}
+{# Avisos: copia de bocetos/5, con filtro por tipo y páginas de 10 (pedido del usuario) #}
 {% extends "base.html" %}
 
 {% block titulo %}Ollinkan - Avisos{% endblock %}
@@ -10,8 +9,7 @@
     <h1 class="titulo-pagina">Avisos</h1>
     <p class="subtitulo-pagina">Cambios de horario, suspensiones, nuevas clases y torneos. Los publica el coach; el más reciente va primero.</p>
 
-    <!-- Filtros: son enlaces normales (?tipo=...), así sirven aunque no haya JavaScript.
-         Con JavaScript, anuncios.js filtra sin recargar y con una transición suave. -->
+    <!-- Filtros: enlaces normales (?tipo=...); con JavaScript filtran sin recargar -->
     <nav class="chips" aria-label="Filtrar avisos por tipo">
         <a href="{{ url_for('avisos') }}" class="chip {% if tipo_actual == '' %}activo{% endif %}" data-tipo="">Todos</a>
         {% for nombre in TIPOS_ANUNCIO %}
@@ -20,8 +18,7 @@
     </nav>
 
     {% if avisos %}
-        <!-- data-todos="si": en esta página están TODOS los avisos (sin filtro y en una sola página),
-             así JavaScript puede filtrarlos aquí mismo sin recargar. -->
+        <!-- data-todos="si": están TODOS los avisos, así JavaScript los filtra sin recargar -->
         <div class="lista-avisos" {% if tipo_actual == '' and total_paginas == 1 %}data-todos="si"{% endif %}>
             {% for a in avisos %}
                 {% include "_aviso_tarjeta.html" %}

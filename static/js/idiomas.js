@@ -1,13 +1,6 @@
-// ==========================================
-// Botón de idioma: textos en español e inglés
-// ==========================================
-// Cada idioma tiene las mismas claves (inicio, deportes, ...).
-// En el HTML, cada texto que se traduce tiene data-texto con su clave,
-// y cada botón ES / EN tiene data-idioma="es" o data-idioma="en".
-// El idioma elegido se guarda en localStorage para que no se pierda.
-// Se traducen el menú, el pie de página y la página de Inicio.
-// Lo que escribe el coach (títulos de los avisos) y los nombres
-// (Ollinkan, Deportivo Tepalcates, deportes) no se traducen.
+// ===== Botón de idioma: textos en español e inglés =====
+// Cada texto traducible tiene data-texto con su clave; el idioma se guarda en localStorage.
+// No se traduce lo que escribe el coach ni los nombres.
 
 const textos = {
     // Español (el idioma que ya tiene la página)
@@ -149,11 +142,8 @@ const meses = {
          "August", "September", "October", "November", "December"]
 };
 
-// ==========================================
-// Escribir una fecha en el idioma elegido
-// ==========================================
-// El elemento tiene data-fecha="2026-09-18".
-// Español: "18 de septiembre de 2026". Inglés: "September 18, 2026".
+// ===== Escribir una fecha en el idioma elegido =====
+// data-fecha="2026-09-18" -> "18 de septiembre de 2026" o "September 18, 2026"
 function escribirFecha(elemento, idioma) {
     const partes = elemento.dataset.fecha.split("-");   // ["2026", "09", "18"]
     const anio = partes[0];
@@ -173,9 +163,7 @@ function escribirFecha(elemento, idioma) {
     }
 }
 
-// ==========================================
-// Cambiar el idioma de la página
-// ==========================================
+// ===== Cambiar el idioma de la página =====
 // idioma es "es" o "en".
 function cambiarIdioma(idioma) {
     // Los textos del idioma elegido
@@ -205,11 +193,7 @@ function cambiarIdioma(idioma) {
         elemento.lang = idioma;
     });
 
-    // Nota sobre "lang" (ayuda a los lectores de pantalla a escoger la voz):
-    // NO lo cambiamos en toda la página (<html lang>), porque casi todas las
-    // páginas siguen en español: solo se traducen el menú, el pie y el Inicio.
-    // Si pusiéramos <html lang="en">, el lector leería el español con voz en inglés.
-    // Por eso cada texto traducido lleva su propio lang (paso 3, arriba).
+    // <html lang> se queda en "es" (casi todo sigue en español); cada texto lleva su lang
 
     // 4. Marcar el botón ES o EN que se eligió
     const botones = document.querySelectorAll(".idioma-opcion");
@@ -224,11 +208,8 @@ function cambiarIdioma(idioma) {
     });
 }
 
-// ==========================================
-// Guardar y leer el idioma en localStorage
-// ==========================================
-// localStorage guarda datos en el navegador aunque se cambie de página o se recargue.
-// Usamos try/catch porque algunos navegadores lo bloquean (por ejemplo, en modo privado).
+// ===== Guardar y leer el idioma en localStorage =====
+// try/catch: algunos navegadores bloquean localStorage (modo privado)
 
 function guardarIdioma(idioma) {
     try {
@@ -253,11 +234,8 @@ function leerIdioma() {
     return "es";
 }
 
-// ==========================================
-// Clic en ES o EN
-// ==========================================
-// Algunas páginas no tienen menú (login, panel, bienvenida);
-// ahí no hay botones y este código no hace nada.
+// ===== Clic en ES o EN =====
+// En login y panel no hay botones y esto no hace nada
 const botonesIdioma = document.querySelectorAll(".idioma-opcion");
 botonesIdioma.forEach(function (boton) {
     boton.addEventListener("click", function () {
@@ -267,7 +245,5 @@ botonesIdioma.forEach(function (boton) {
     });
 });
 
-// ==========================================
-// Al cargar la página: aplicar el idioma guardado
-// ==========================================
+// ===== Al cargar la página: aplicar el idioma guardado =====
 cambiarIdioma(leerIdioma());

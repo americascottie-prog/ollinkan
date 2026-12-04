@@ -1,7 +1,4 @@
-{# Página de información: Mejora tu salud, Fortalece tu mente y Previene adicciones.
-   No tienen boceto (pedido del usuario); usan los colores de su tarjeta del Inicio.
-   El contenido viene de contenido.py en la variable "pagina".
-   Cada sección solo aparece si la página la tiene. #}
+{# Salud, Mente y Prevención (sin boceto): contenido de contenido.py en "pagina"; cada sección es opcional #}
 {% extends "base.html" %}
 
 {% block titulo %}Ollinkan - {{ pagina.titulo }}{% endblock %}
@@ -66,9 +63,7 @@
                 <span class="info-leyenda-a">{{ t.columna_a }}</span>
                 <span class="info-leyenda-b">{{ t.columna_b }}</span>
             </p>
-            <!-- Es una tabla de verdad (con encabezados), así un lector de pantalla
-                 la lee bien. Las barras solo son el dibujo de cada número.
-                 El ancho de la barra es el valor entre la escala de la tabla, por 100. -->
+            <!-- Tabla de verdad (para lectores de pantalla); la barra mide valor / escala * 100 -->
             <table class="info-tabla">
                 <caption class="oculto">{{ t.titulo }}</caption>
                 <thead>

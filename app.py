@@ -4,17 +4,7 @@
 # os sirve para revisar si un archivo existe (viene incluido con Python)
 import os
 
-# La ruta de la mariposa de la bienvenida está en vuelo.py
-from vuelo import ruta_al_azar
-
-# Importamos Flask y sus herramientas:
-#   render_template -> muestra una plantilla HTML
-#   request         -> lee lo que viene en la dirección (ej. ?tipo=combate)
-#   abort           -> corta la página y manda un error (ej. 404)
-#   flash           -> guarda un mensaje para mostrarlo en la página
-#   redirect        -> manda al navegador a otra dirección
-#   url_for         -> arma la dirección de una ruta a partir de su nombre
-#   session         -> guarda datos de quien está navegando (ej. si ya inició sesión)
+# Flask: plantillas, datos de la dirección, errores, mensajes, redirecciones y sesión
 from flask import Flask, render_template, request, abort, flash, redirect, url_for, session
 
 # wraps sirve para crear el decorador login_requerido (viene con Python)
@@ -45,25 +35,16 @@ from database import (crear_tablas, guardar_inscripcion, crear_administrador_ini
 # Creamos la aplicación
 app = Flask(__name__)
 
-# La clave secreta firma la sesión y los mensajes de flash().
-# Se toma de la variable de entorno SECRET_KEY; si no existe, se usa
-# una clave de desarrollo (NO usarla si la página se publica en internet).
+# Clave que firma la sesión; en internet se debe poner la variable de entorno SECRET_KEY
 app.secret_key = os.environ.get("SECRET_KEY", "solo-para-desarrollo-ollinkan")
 
-# Protección CSRF: cada formulario que se envía con POST lleva un "token"
-# (un código secreto escondido, {{ csrf_token() }} en la plantilla).
-# Si alguien intenta enviar un formulario desde otra página (sin ese código),
-# Flask-WTF lo rechaza. Así nadie puede, por ejemplo, borrar un anuncio
-# engañando al coach para que abra una página falsa.
-# WTF_CSRF_TIME_LIMIT = None: el código dura lo que dure la sesión
-# (si no, caduca en una hora y el formulario daría error).
+# CSRF: cada formulario POST lleva un código secreto; sin él, Flask-WTF lo rechaza.
+# TIME_LIMIT None: el código dura toda la sesión.
 app.config["WTF_CSRF_TIME_LIMIT"] = None
 csrf = CSRFProtect(app)
 
 def preparar_base_de_datos():
-    """Deja lista la base de datos (instance/ollinkan.db):
-    crea las tablas que falten y el primer administrador si no hay ninguno.
-    Si todo ya existe, no cambia nada."""
+    """Crea las tablas y el primer administrador si faltan (si ya existen, no cambia nada)."""
     crear_tablas()
     # Usuario y contraseña se pueden cambiar con variables de entorno
     crear_administrador_inicial(
@@ -72,27 +53,8 @@ def preparar_base_de_datos():
     )
 
 
-# La preparamos al iniciar la app...
+# La preparamos al iniciar la app
 preparar_base_de_datos()
-
-
-# ...y también antes de cada página. Así, si alguien borra la base
-# con el servidor encendido, se vuelve a crear sola en vez de dar error.
-@app.before_request
-def revisar_base_de_datos():
-    preparar_base_de_datos()
-
-
-# La bienvenida (la mariposa) solo sale si el Inicio es la PRIMERA página
-# que la persona abre. Si entra por otra página (ej. /avisos o /admin),
-# ya está dentro del sitio: anotamos que "ya la vio" y así "Inicio"
-# abre directo, sin hacerla esperar la animación.
-@app.before_request
-def anotar_bienvenida():
-    # request.endpoint es el nombre de la ruta que se está abriendo
-    if request.endpoint not in ["inicio", "bienvenida", "static", None]:
-        if not session.get("vio_bienvenida"):
-            session["vio_bienvenida"] = True
 
 
 def existe_imagen(archivo):
@@ -123,15 +85,9 @@ def fecha_es(texto):
     return "{} de {} de {}".format(fecha.day, MESES[fecha.month - 1], fecha.year)
 
 
-# ==========================================
-# Datos de ejemplo
-# (más adelante vendrán de la base de datos)
-# ==========================================
+# ===== Datos de ejemplo (más adelante vendrán de la base de datos) =====
 
-# Las 6 tarjetas de color de la página de inicio.
-# "enlace" es el nombre de la ruta a la que lleva cada tarjeta.
-# "clave" sirve para el botón de idioma: en static/js/idiomas.js los textos
-# se llaman clave + "Titulo" y clave + "Frase" (por ejemplo "saludTitulo").
+# Las 6 tarjetas del Inicio. "enlace" es la ruta; "clave" + "Titulo"/"Frase" son sus textos en idiomas.js
 TARJETAS_INICIO = [
     {"titulo": "Mejora tu salud", "frase": "Tu cuerpo también merece atención.",
      "color": "#B5176E", "icono": "salud.svg", "enlace": "salud", "clave": "salud"},
@@ -159,12 +115,8 @@ EVENTOS = [
 ]
 
 
-# ==========================================
-# Páginas de las tarjetas de color del Inicio
-# ==========================================
-# El texto, los datos y las fuentes están en contenido.py.
-# Las tres de información usan la misma plantilla (info.html)
-# y las dos de fotos usan galeria.html.
+# ===== Páginas de las tarjetas de color del Inicio =====
+# Su contenido está en contenido.py; usan info.html (3) y galeria.html (2)
 
 @app.route("/salud")
 def salud():
@@ -191,43 +143,9 @@ def tepalcates():
     return render_template("galeria.html", pagina=PAGINA_TEPALCATES)
 
 
-# ==========================================
-# Bienvenida: la mariposa que forma el logo
-# ==========================================
-
-@app.route("/bienvenida")
-def bienvenida():
-    # Anotamos en la sesión que ya vio la bienvenida,
-    # así la próxima vez "Inicio" abre directo.
-    session["vio_bienvenida"] = True
-
-    # vuelo.py escoge al azar de dónde sale la mariposa, arma su ruta curva
-    # y calcula cuánto dura el vuelo y cuándo pasa por cada letra.
-    vuelo = ruta_al_azar()
-
-    # Juntamos cada letra con el segundo en que aparece.
-    # "OLLIN" va en blanco y "KAN" (de la 6.ª letra en adelante) en rosa.
-    letras = []
-    for i in range(len("OLLINKAN")):
-        letras.append({
-            "letra": "OLLINKAN"[i],
-            "retraso": vuelo["retrasos"][i],
-            "rosa": i >= 5,
-        })
-
-    return render_template("bienvenida.html", vuelo=vuelo, letras=letras)
-
-
 # Ruta de la página de inicio
 @app.route("/")
 def inicio():
-    # La primera vez que alguien entra al sitio, ve primero la bienvenida
-    if not session.get("vio_bienvenida"):
-        return redirect(url_for("bienvenida"))
-
-    # Si llegamos con el botón "Entrar" (/?entrada=tarjeta), hay animación de entrada
-    con_entrada = request.args.get("entrada") == "tarjeta"
-
     # Mandamos los datos a templates/index.html
     return render_template(
         "index.html",
@@ -235,7 +153,6 @@ def inicio():
         # Los 3 anuncios más recientes (si no hay, la tarjeta "Avisos" no se muestra)
         avisos=obtener_anuncios(limite=3),
         eventos=EVENTOS,
-        con_entrada=con_entrada,
     )
 
 
@@ -267,10 +184,7 @@ def detalle_deporte(slug):
     deporte = buscar_deporte(slug)
     if deporte is None:
         abort(404)
-    # Si llegamos desde una tarjeta del test (/deportes/natacion?entrada=tarjeta),
-    # la página muestra su animación de entrada. Desde otro lado, carga normal.
-    con_entrada = request.args.get("entrada") == "tarjeta"
-    return render_template("detalle_deporte.html", deporte=deporte, con_entrada=con_entrada)
+    return render_template("detalle_deporte.html", deporte=deporte)
 
 
 # Requisitos de un deporte: /deportes/natacion/requisitos
@@ -282,13 +196,7 @@ def requisitos_deporte(slug):
     return render_template("requisitos.html", deporte=deporte)
 
 
-# Las siguientes rutas muestran una página provisional
-# hasta que se construyan siguiendo su boceto.
-
-
-# ==========================================
-# Test "Encuentra tu deporte"
-# ==========================================
+# ===== Test "Encuentra tu deporte" =====
 
 # Cuántas tarjetas se muestran como máximo en el resultado.
 # Si se cambia este número, la página se ajusta sola.
@@ -329,9 +237,7 @@ def recomendar_deportes(respuestas):
     def puntos_del_deporte(deporte):
         return puntos[deporte["slug"]]
 
-    # reverse=True ordena de mayor a menor. Si dos deportes empatan,
-    # sorted() los deja en el mismo orden que tienen en DEPORTES (datos.py):
-    # ese es nuestro orden fijo para desempatar.
+    # De mayor a menor; en un empate se respeta el orden de DEPORTES
     ordenados = sorted(DEPORTES, key=puntos_del_deporte, reverse=True)
 
     # 4. Nos quedamos con los primeros, sin pasar de MAX_RESULTADOS
@@ -379,13 +285,9 @@ def tu_deporte():
     )
 
 
-# ==========================================
-# Avisos (anuncios que publica el coach)
-# ==========================================
+# ===== Avisos (anuncios que publica el coach) =====
 
-# Los 4 tipos permitidos. Para cada uno:
-#   clase -> color de la etiqueta y del icono en el CSS (.etiqueta.horario, etc.)
-#   icono -> archivo SVG en static/img/iconos
+# Los 4 tipos permitidos: clase (color en el CSS) e icono (en static/img/iconos)
 TIPOS_ANUNCIO = {
     "Cambio de horario":    {"clase": "horario",    "icono": "calendario.svg"},
     "Suspensión de clases": {"clase": "suspension", "icono": "prohibido.svg"},
@@ -451,9 +353,7 @@ def aviso_detalle(id_anuncio):
     return render_template("aviso_detalle.html", anuncio=anuncio, recien_publicado=recien_publicado)
 
 
-# ==========================================
-# Inscripción
-# ==========================================
+# ===== Inscripción =====
 
 HORARIOS = ["Lunes a viernes", "Sábados"]
 
@@ -559,14 +459,10 @@ def inscripcion_lista():
     return render_template("inscripcion_lista.html", deporte=deporte)
 
 
-# ==========================================
-# Administrador
-# ==========================================
+# ===== Administrador =====
 
 def login_requerido(funcion):
-    """Decorador: se pone arriba de una ruta con @login_requerido.
-    Antes de mostrar la página revisa si hay sesión iniciada;
-    si no la hay, manda a la página de acceso."""
+    """Decorador @login_requerido: sin sesión iniciada, manda a la página de acceso."""
     @wraps(funcion)   # conserva el nombre de la ruta original (lo necesita url_for)
     def envoltura(*args, **kwargs):
         if "admin" not in session:
@@ -595,9 +491,6 @@ def admin_login():
         if admin is not None and check_password_hash(admin["password_hash"], password):
             session.clear()
             session["admin"] = admin["usuario"]   # guardamos quién inició sesión
-            # session.clear() borró también la nota de la bienvenida;
-            # la volvemos a poner para que "Ver sitio público" abra el Inicio directo
-            session["vio_bienvenida"] = True
             return redirect(url_for("admin_panel"))
 
         # Mismo mensaje si falla el usuario o la contraseña:
@@ -609,8 +502,7 @@ def admin_login():
 
 @app.route("/admin/logout")
 def admin_logout():
-    session.clear()   # borra todo lo guardado en la sesión...
-    session["vio_bienvenida"] = True   # ...menos la nota de que ya vio la bienvenida
+    session.clear()   # borra todo lo guardado en la sesión
     return redirect(url_for("admin_login"))
 
 
@@ -712,13 +604,6 @@ def mostrar_panel(datos_anuncio=None, errores=None, editando=None, estado=200):
 @login_requerido
 def admin_panel():
     return mostrar_panel()
-
-
-@app.route("/admin/anuncios")
-@login_requerido
-def admin_anuncios():
-    # Los anuncios se administran en la sección #anuncios del panel
-    return redirect(url_for("admin_panel") + "#anuncios")
 
 
 # methods=["POST"]: crear y eliminar SOLO se puede enviando el formulario,

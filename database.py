@@ -1,6 +1,4 @@
-# Base de datos de Ollinkan.
-# Usamos sqlite3, que ya viene incluido con Python (no hay que instalar nada).
-# La base es un solo archivo: instance/ollinkan.db
+# Base de datos de Ollinkan con sqlite3 (viene con Python), en instance/ollinkan.db
 
 import os
 import sqlite3
@@ -51,9 +49,7 @@ def crear_tablas():
             password_hash TEXT    NOT NULL
         )
     """)
-    # Tabla de anuncios (los publica el coach desde el panel).
-    #   fecha     -> fecha del anuncio, como texto "AAAA-MM-DD" (ej. "2026-09-18")
-    #   creado_en -> se llena solo con la fecha y hora en que se guardó
+    # Anuncios del coach: fecha "AAAA-MM-DD"; creado_en se llena solo
     conexion.execute("""
         CREATE TABLE IF NOT EXISTS anuncios (
             id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -98,14 +94,8 @@ def guardar_inscripcion(nombre, edad, telefono, correo, disciplina, horario, tut
     fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     conexion = conectar()
-    # Consulta con parámetros: cada ? es un hueco que sqlite3 llena con
-    # los valores de la tupla, en el mismo orden. sqlite3 los manda como
-    # DATOS, nunca como parte del código SQL. Así, aunque alguien escriba
-    # algo como  '); DROP TABLE inscripciones; --  en su nombre, se guarda
-    # como un texto raro y no se ejecuta. Eso evita la inyección SQL.
-    #
-    # NUNCA armar la consulta pegando textos, por ejemplo:
-    #   "INSERT ... VALUES ('" + nombre + "', ...)"   <- peligroso
+    # Cada ? se llena con los valores como DATOS, no como SQL: así se evita la inyección SQL.
+    # NUNCA pegar textos dentro de la consulta.
     conexion.execute(
         """
         INSERT INTO inscripciones
@@ -118,12 +108,8 @@ def guardar_inscripcion(nombre, edad, telefono, correo, disciplina, horario, tut
     conexion.close()
 
 
-# ==========================================
-# Anuncios
-# ==========================================
-# Todas las consultas usan ? (parámetros), igual que las de inscripciones.
-# Orden: del más reciente al más antiguo, por la fecha del anuncio;
-# si dos tienen la misma fecha, primero el que se guardó después (id mayor).
+# ===== Anuncios =====
+# Orden: del más reciente al más antiguo (fecha y luego id)
 
 def guardar_anuncio(titulo, mensaje, tipo, fecha):
     """Guarda un anuncio nuevo (creado_en se llena solo) y regresa su id."""

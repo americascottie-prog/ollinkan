@@ -1,6 +1,4 @@
-{# Test "Encuentra tu deporte": basado en bocetos/6 · Encuentra tu deporte.
-   Diferencias pedidas por el usuario: 10 preguntas, la encuesta ocupa todo
-   el ancho y el resultado sale en tarjetas animadas (hasta 4). #}
+{# Test "Encuentra tu deporte" (bocetos/6), con 10 preguntas y resultado en tarjetas animadas (pedido del usuario) #}
 {% extends "base.html" %}
 
 {% block titulo %}Ollinkan - Encuentra tu deporte{% endblock %}
@@ -29,9 +27,7 @@
                     <legend><span class="pregunta-numero">{{ loop.index }}</span> {{ pregunta.texto }}</legend>
                     <div class="opciones">
                         {% for opcion in pregunta.opciones %}
-                            <!-- Cada opción es un radio dentro de un label: al tocar el cuadro se marca el radio.
-                                 "checked" deja marcada la opción que la persona eligió antes de enviar.
-                                 Con "required" en la primera opción, el navegador pide contestar la pregunta. -->
+                            <!-- Cada opción es un radio dentro de un label; "checked" recuerda la elegida y "required" obliga a contestar -->
                             <label class="opcion">
                                 <input type="radio" name="{{ pregunta.clave }}" value="{{ opcion.valor }}"
                                        {% if loop.first %}required{% endif %}
@@ -65,52 +61,44 @@
         {% if resultados|length == 1 %}Tu <span class="rosa">deporte</span>{% else %}Tus <span class="rosa">deportes</span>{% endif %}
     </h2>
 
-    <!-- Lista de tarjetas.
-         --i es el número de la tarjeta (0, 1, 2...) y --total cuántas son:
-         el CSS los usa para que caigan y se volteen una por una. -->
+    <!-- Tarjetas: --i es su número y --total cuántas son (para caer y voltear una por una) -->
     <ul class="resultados-lista">
         {% for d in resultados %}
             <li class="resultado" style="--i: {{ loop.index0 }}; --total: {{ resultados|length }};">
-                <!-- Cada capa hace UNA sola animación, así no se pisan:
-                     caída -> flotar -> crecer con el mouse -> voltear -->
+                <!-- Cada capa hace UNA animación: caída y temblor -> crecer con el mouse -> voltear -->
                 <div class="resultado-caida">
-                    <div class="resultado-flota">
-                        <div class="resultado-zoom">
-                            <div class="resultado-giro">
+                    <div class="resultado-zoom">
+                        <div class="resultado-giro">
 
-                                <!-- Cara de enfrente: logo de Ollinkan -->
-                                <div class="cara cara-frente">
-                                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="">
-                                </div>
-
-                                <!-- Cara de atrás: el deporte.
-                                     El color del círculo es un ala del logo y depende
-                                     del lugar de la tarjeta (ver estilos.css). -->
-                                <div class="cara cara-atras">
-
-                                    <!-- Nombre gigante y transparente de fondo -->
-                                    <span class="cara-marca" aria-hidden="true">{{ d.nombre }}</span>
-
-                                    <!-- Foto: al pasar el mouse sube hasta arriba -->
-                                    <div class="cara-foto-caja">
-                                        {% if existe_imagen(d.imagen) %}
-                                            <img class="cara-foto" src="{{ url_for('static', filename='img/' + d.imagen) }}" alt="{{ d.nombre }}">
-                                        {% else %}
-                                            <div class="cara-foto relleno">Foto: {{ d.nombre }}</div>
-                                        {% endif %}
-                                    </div>
-
-                                    <!-- Información: al pasar el mouse crece y aparece poco a poco -->
-                                    <div class="cara-cuerpo">
-                                        <h3 class="cara-nombre">{{ d.nombre }}</h3>
-                                        <p class="cara-categoria"><span class="etiqueta">{{ d.categoria }}</span></p>
-                                        <p class="cara-texto">{{ d.descripcion }}</p>
-                                        <!-- entrada=tarjeta le avisa a la página del deporte que haga su animación de entrada -->
-                                        <a class="btn cara-boton" href="{{ url_for('detalle_deporte', slug=d.slug, entrada='tarjeta') }}">Conocer más</a>
-                                    </div>
-                                </div>
-
+                            <!-- Cara de enfrente: logo de Ollinkan -->
+                            <div class="cara cara-frente">
+                                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="">
                             </div>
+
+                            <!-- Cara de atrás: el deporte; el color del círculo es un ala del logo -->
+                            <div class="cara cara-atras">
+
+                                <!-- Nombre gigante y transparente de fondo -->
+                                <span class="cara-marca" aria-hidden="true">{{ d.nombre }}</span>
+
+                                <!-- Foto: al pasar el mouse sube hasta arriba -->
+                                <div class="cara-foto-caja">
+                                    {% if existe_imagen(d.imagen) %}
+                                        <img class="cara-foto" src="{{ url_for('static', filename='img/' + d.imagen) }}" alt="{{ d.nombre }}">
+                                    {% else %}
+                                        <div class="cara-foto relleno">Foto: {{ d.nombre }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Información: al pasar el mouse crece y aparece poco a poco -->
+                                <div class="cara-cuerpo">
+                                    <h3 class="cara-nombre">{{ d.nombre }}</h3>
+                                    <p class="cara-categoria"><span class="etiqueta">{{ d.categoria }}</span></p>
+                                    <p class="cara-texto">{{ d.descripcion }}</p>
+                                    <a class="btn cara-boton" href="{{ url_for('detalle_deporte', slug=d.slug) }}">Conocer más</a>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>

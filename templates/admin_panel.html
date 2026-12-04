@@ -39,13 +39,10 @@
             <p class="alerta-exito" role="status">{{ mensaje }}</p>
         {% endfor %}
 
-        <!-- ===== Anuncios: "Crear anuncio" a la izquierda y "Anuncios publicados"
-             a la derecha, como en bocetos/9 ===== -->
+        <!-- ===== Anuncios: "Crear anuncio" a la izquierda y "Anuncios publicados" a la derecha (bocetos/9) ===== -->
         <section id="anuncios" class="admin-anuncios">
 
-            <!-- Formulario: crea uno nuevo, o edita uno si "editando" tiene un anuncio.
-                 Si hubo errores, Flask vuelve a llenar los campos con lo que se escribió
-                 y pone cada error debajo de su campo. -->
+            <!-- Formulario para crear o editar; si hubo errores, se vuelve a llenar -->
             <form class="card admin-tarjeta form-anuncio" id="form-anuncio" method="post"
                   action="{% if editando %}{{ url_for('editar_anuncio', id_anuncio=editando.id) }}{% else %}{{ url_for('crear_anuncio') }}{% endif %}">
                 <!-- Código CSRF escondido: sin él, Flask-WTF rechaza el formulario -->
@@ -53,8 +50,7 @@
 
                 <h2 class="admin-titulo">{% if editando %}Editar anuncio{% else %}Crear anuncio{% endif %}</h2>
 
-                <!-- Título. aria-describedby conecta el campo con su contador y su error
-                     (los lectores de pantalla los leen); aria-invalid avisa si está mal. -->
+                <!-- Título: aria-describedby une el contador y el error; aria-invalid avisa si está mal -->
                 <div class="campo">
                     <label for="titulo">Título</label>
                     <input type="text" id="titulo" name="titulo" value="{{ datos_anuncio.titulo }}"
@@ -102,9 +98,7 @@
                     </div>
                 </div>
 
-                <!-- Vista previa: así se verá en la página de Avisos.
-                     anuncios.js la cambia mientras escribes (con textContent: el texto
-                     siempre se muestra como texto, nunca como código). -->
+                <!-- Vista previa: anuncios.js la cambia con textContent mientras escribes -->
                 <div class="vista-previa">
                     <p class="vista-previa-etiqueta">Vista previa</p>
                     {% set a = datos_anuncio %}
@@ -131,8 +125,7 @@
                         </div>
                         <div class="anuncio-fila-botones">
                             <a class="btn-borde" href="{{ url_for('editar_anuncio', id_anuncio=a.id) }}#anuncios">Editar</a>
-                            <!-- Eliminar es un formulario POST (nunca un enlace).
-                                 Con JavaScript, antes se abre la ventana para confirmar. -->
+                            <!-- Eliminar es un formulario POST; con JavaScript primero se confirma -->
                             <form class="form-eliminar" method="post" action="{{ url_for('borrar_anuncio', id_anuncio=a.id) }}" data-titulo="{{ a.titulo }}">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button class="btn-borde peligro" type="submit">Eliminar</button>
@@ -145,8 +138,7 @@
             </div>
         </section>
 
-        <!-- Ventana para confirmar que se quiere eliminar (la abre anuncios.js).
-             <dialog> es la ventana de HTML: bloquea lo de atrás y se cierra con Escape. -->
+        <!-- <dialog> para confirmar al eliminar (la abre anuncios.js) -->
         <dialog class="modal" id="modal-eliminar" aria-labelledby="modal-eliminar-titulo" aria-describedby="modal-eliminar-texto">
             <h2 class="modal-titulo" id="modal-eliminar-titulo">¿Eliminar este anuncio?</h2>
             <p class="muted" id="modal-eliminar-texto">Esta acción no se puede deshacer.</p>
@@ -165,8 +157,7 @@
                     <p class="muted admin-subtitulo">Personas registradas desde el formulario del sitio.</p>
                 </div>
 
-                <!-- Formulario GET: el filtro viaja en la dirección (?disciplina=...).
-                     #inscritos al final hace que la página vuelva a esta sección. -->
+                <!-- Filtro GET (?disciplina=...); #inscritos regresa a esta sección -->
                 <form class="filtro" method="get" action="{{ url_for('admin_panel') }}#inscritos">
                     <label for="disciplina">Filtrar por disciplina</label>
                     <div class="filtro-fila">

@@ -57,13 +57,9 @@ del Deportivo Tepalcates (Chimalhuacán, Estado de México) como prevención de 
 | 8 · Acceso administrador | `/admin/login` | Sin barra superior ni pie. |
 | 9 · Panel de administrador | panel del admin | Barra propia ("Administrador", "Hola, Coach", "Cerrar sesión"), sin pie. Sección `#anuncios`: "Crear anuncio" a la izquierda y "Anuncios publicados" (Editar/Eliminar) a la derecha. |
 | (sin boceto) · Tarjetas del Inicio | `/salud`, `/salud-mental`, `/prevencion` (plantilla `info.html`); `/comunidad`, `/tepalcates` (plantilla `galeria.html`) | Pedido del usuario. Cada una usa el color de su tarjeta. Texto, datos y fuentes en `contenido.py`: solo datos de estudios y encuestas reales, cada uno con su número de fuente. Las fotos que faltan se ven como `.relleno` con el nombre exacto del archivo. |
-| (sin boceto) · Bienvenida | `/bienvenida` | Pedido del usuario: la mariposa del logo entra volando por una ruta curva al azar (`vuelo.py`: arma la ruta para `offset-path` y calcula la duración y cuándo pasa por cada letra), al pasar aparecen las letras de OLLINKAN y se posa arriba del nombre; luego el botón "Entrar" lleva al Inicio con la animación de entrada. Sin barra ni pie. |
 
-- La primera vez que alguien abre `/`, Flask lo manda a `/bienvenida` (se anota en
-  `session["vio_bienvenida"]`); después "Inicio" abre normal.
-- Animación de entrada: `templates/_entrada.html` + `?entrada=tarjeta` en la
-  dirección. La usan el Inicio (botón "Entrar") y el detalle de un deporte
-  ("Conocer más" en las tarjetas del test).
+- Ya no hay página de bienvenida (se quitó a pedido del usuario): `/` abre el Inicio directo.
+- Sin animación de entrada en el detalle de un deporte (se quitó a pedido del usuario).
 
 En los bocetos 2 a 7 el centro del pie dice "Abierto de lunes a viernes y
 sábados" en texto normal; solo el Inicio muestra el lema. `base.html` ya hace
@@ -76,7 +72,6 @@ este cambio según `request.endpoint`.
 - Para quitar la barra o el pie (login y panel del admin), la página deja
   vacíos los bloques `{% block barra %}{% endblock %}` y
   `{% block pie %}{% endblock %}`.
-- `templates/pendiente.html` era provisional; ya ninguna ruta lo usa.
 - **CSRF (Flask-WTF):** todo formulario con `method="post"` lleva
   `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">`;
   sin él, Flask-WTF lo rechaza y se muestra `templates/csrf.html`.
@@ -92,7 +87,6 @@ Natación, Atletismo (individual); Básquetbol, Fútbol, Voleibol, Tocho bandera
 ## Estructura
 
 - `app.py` — aplicación Flask y rutas.
-- `vuelo.py` — la ruta curva de la mariposa de la bienvenida (solo `math` y `random`).
 - `contenido.py` — páginas de las tarjetas del Inicio (`PAGINA_SALUD`, `PAGINA_MENTE`,
   `PAGINA_PREVENCION`, `PAGINA_COMUNIDAD`, `PAGINA_TEPALCATES`), sus fuentes y las
   listas de fotos pendientes (`FOTOS_COMUNIDAD`, `FOTOS_TEPALCATES`).

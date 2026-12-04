@@ -1,16 +1,5 @@
-// anuncios.js: ayudas para los avisos (anuncios).
-//
-// Se usa en dos páginas:
-//   - el panel del administrador: contador de letras, vista previa,
-//     revisión de cada campo y ventana para confirmar al eliminar.
-//   - la página pública de Avisos: filtro por tipo sin recargar.
-//
-// Todo esto solo AYUDA: la página funciona igual sin JavaScript,
-// y la revisión que cuenta es la de Flask (validar_anuncio en app.py).
-//
-// Importante: el texto que escribe la persona se pone con textContent,
-// NUNCA con innerHTML. textContent lo muestra como texto, así que si alguien
-// escribe <script>, se ve tal cual y no se ejecuta.
+// anuncios.js: panel (contador, vista previa, revisión, confirmar eliminar) y filtro de Avisos.
+// Solo ayuda: la revisión que cuenta es la de Flask. Siempre textContent, NUNCA innerHTML.
 
 // ¿La persona pidió menos movimiento en su sistema? (true o false)
 var menosMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -19,10 +8,7 @@ var menosMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
              "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
-
-// ==========================================
-// 1. Formulario "Crear anuncio" (panel)
-// ==========================================
+// ===== 1. Formulario "Crear anuncio" (panel) =====
 
 var formulario = document.getElementById("form-anuncio");
 
@@ -114,9 +100,7 @@ if (formulario) {
         return "";
     }
 
-    // Muestra (o quita) el error debajo del campo.
-    // aria-invalid le dice al lector de pantalla que el campo está mal;
-    // el texto del error ya está conectado al campo con aria-describedby.
+    // Muestra o quita el error del campo (aria-invalid avisa al lector de pantalla)
     function mostrarError(campo) {
         var mensaje = revisar(campo);
         var error = document.getElementById("error-" + campo.id);
@@ -171,10 +155,7 @@ if (formulario) {
     actualizarVistaPrevia();
 }
 
-
-// ==========================================
-// 2. Ventana para confirmar al eliminar (panel)
-// ==========================================
+// ===== 2. Ventana para confirmar al eliminar (panel) =====
 
 var ventana = document.getElementById("modal-eliminar");
 
@@ -235,14 +216,9 @@ if (ventana && typeof ventana.showModal === "function") {
     });
 }
 
+// ===== 3. Filtro por tipo sin recargar (página de Avisos) =====
 
-// ==========================================
-// 3. Filtro por tipo sin recargar (página de Avisos)
-// ==========================================
-
-// Solo filtramos aquí mismo si la página tiene TODOS los avisos
-// (data-todos="si": sin filtro y en una sola página). Si no, los
-// enlaces de los filtros recargan la página normal, con Flask.
+// Solo si la página tiene TODOS los avisos (data-todos="si"); si no, filtra Flask
 var lista = document.querySelector('.lista-avisos[data-todos="si"]');
 
 if (lista) {
@@ -273,9 +249,7 @@ if (lista) {
             return;
         }
         tarjeta.hidden = false;
-        // Leer offsetWidth obliga al navegador a acomodar la tarjeta (todavía
-        // transparente) antes de seguir; así, al quitar "saliendo", se nota
-        // la transición al aparecer.
+        // Leer offsetWidth acomoda la tarjeta antes, para que se note la transición
         void tarjeta.offsetWidth;
         tarjeta.classList.remove("saliendo");
     }

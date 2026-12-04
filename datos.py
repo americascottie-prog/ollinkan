@@ -1,16 +1,7 @@
-# Datos de los 11 deportes del Deportivo Tepalcates.
-# Los datos que todavía no sabemos dicen "[POR CONFIRMAR]".
-#
-# Qué guarda cada deporte:
-#   slug        -> nombre corto para la dirección web (ej. /deportes/natacion)
-#   categoria   -> "Combate", "En equipo" o "Individual"
-#   imagen      -> archivo dentro de static/img (si no existe, se ve un recuadro rayado)
-#   que_llevar  -> objetos para cada clase; cada uno con su nombre y su icono
-#                  (los iconos están en static/img/iconos)
-#   reglas      -> reglas del lugar donde se entrena
+# Los 11 deportes del Deportivo Tepalcates. Lo que no sabemos dice "[POR CONFIRMAR]".
+# slug = nombre en la dirección (/deportes/natacion); que_llevar usa iconos de static/img/iconos
 
 POR_CONFIRMAR = "[POR CONFIRMAR]"
-POR_CONFIRMAR_COACH = "[POR CONFIRMAR CON EL COACH]"
 
 DEPORTES = [
     {
@@ -25,16 +16,13 @@ DEPORTES = [
             "Te ayuda a concentrarte y controlar tus movimientos.",
             "Te enseña paciencia y constancia.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/wushu.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
     {
         "slug": "taekwondo",
@@ -48,16 +36,13 @@ DEPORTES = [
             "Desarrolla reflejos rápidos.",
             "Te enseña disciplina y respeto.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/taekwondo.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
     {
         "slug": "karate",
@@ -71,16 +56,13 @@ DEPORTES = [
             "Mejora tu autocontrol y tu concentración.",
             "Te da confianza en ti mismo.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/karate.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
     {
         "slug": "lima-lama",
@@ -94,16 +76,13 @@ DEPORTES = [
             "Mejora tu coordinación y tu condición física.",
             "Te enseña a mantener la calma.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/lima-lama.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
     {
         "slug": "box",
@@ -117,16 +96,13 @@ DEPORTES = [
             "Desarrolla reflejos y velocidad.",
             "Te ayuda a liberar el estrés.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/box.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
     {
         "slug": "natacion",
@@ -140,11 +116,8 @@ DEPORTES = [
             "Bajo impacto en articulaciones: apta para casi cualquier edad.",
             "Te enseña constancia y a ponerte metas.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Alberca del Deportivo Tepalcates",
         "imagen": "deportes/natacion.jpg",
         "que_llevar": [
             {"nombre": "Traje de baño", "icono": "traje.svg"},
@@ -170,16 +143,13 @@ DEPORTES = [
             "Mejora tu velocidad y tu resistencia.",
             "Te enseña a superar tus propias marcas.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/atletismo.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
     {
         "slug": "basquetbol",
@@ -193,16 +163,13 @@ DEPORTES = [
             "Aprendes a trabajar en equipo.",
             "Desarrolla tu enfoque y tu velocidad de reacción.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/basquetbol.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
     {
         "slug": "futbol",
@@ -216,16 +183,13 @@ DEPORTES = [
             "Aprendes a jugar en equipo.",
             "Haces nuevos amigos en la cancha.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/futbol.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
     {
         "slug": "voleibol",
@@ -239,16 +203,13 @@ DEPORTES = [
             "Aprendes a comunicarte con tu equipo.",
             "Bajo contacto físico: ideal para empezar.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/voleibol.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
     {
         "slug": "tocho-bandera",
@@ -262,16 +223,13 @@ DEPORTES = [
             "Aprendes a pensar en estrategias.",
             "Sin tacleo: menos riesgo de golpes.",
         ],
-        "dias": POR_CONFIRMAR,
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
-        "entrenador": POR_CONFIRMAR,
-        "lugar": "Deportivo Tepalcates",
         "imagen": "deportes/tocho-bandera.jpg",
         "que_llevar": [
-            {"nombre": POR_CONFIRMAR_COACH, "icono": "pregunta.svg"},
+            {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
-        "reglas": [POR_CONFIRMAR_COACH],
+        "reglas": [POR_CONFIRMAR],
     },
 ]
 
@@ -292,22 +250,8 @@ def buscar_deporte(slug):
     return None
 
 
-# ==========================================
-# Preguntas del test "Encuentra tu deporte"
-# ==========================================
-#
-# Cada pregunta tiene:
-#   clave    -> nombre del campo en el formulario (name="...")
-#   texto    -> la pregunta que se ve en la página
-#   opciones -> las respuestas posibles. Cada opción tiene:
-#       valor  -> lo que se manda a Flask (value="...")
-#       texto  -> lo que se ve en el botón
-#       puntos -> cuántos puntos gana cada deporte si eligen esta opción
-#                 (se escribe el slug del deporte y sus puntos;
-#                  los deportes que no aparecen ganan 0)
-#
-# Para agregar una pregunta, basta con copiar una de estas y cambiarla:
-# la página y el cálculo en app.py se ajustan solos.
+# ===== Preguntas del test "Encuentra tu deporte" =====
+# Cada opción da "puntos" a algunos deportes (por slug). Para agregar una pregunta, copia una.
 
 PREGUNTAS = [
     {

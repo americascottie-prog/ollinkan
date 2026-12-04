@@ -1,6 +1,4 @@
-/* ==========================================
-   Estilos generales de Ollinkan
-   ========================================== */
+/* ===== Estilos generales de Ollinkan ===== */
 
 /* Colores del proyecto (variables para no repetirlos) */
 :root {
@@ -25,9 +23,7 @@
 }
 
 /* Hace que el ancho incluya el borde y el relleno */
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -48,9 +44,7 @@ a {
     text-decoration: none;
 }
 
-a:hover {
-    color: var(--cian-hover);
-}
+a:hover { color: var(--cian-hover); }
 
 /* Todos los títulos usan el estilo de .disp */
 h1, h2, h3, h4 {
@@ -61,9 +55,7 @@ h1, h2, h3, h4 {
     line-height: 1.1;
 }
 
-/* ==========================================
-   Clases reutilizables
-   ========================================== */
+/* ===== Clases reutilizables ===== */
 
 /* Títulos: Barlow Condensed 800 itálica en MAYÚSCULAS */
 .disp {
@@ -74,9 +66,7 @@ h1, h2, h3, h4 {
 }
 
 /* Texto secundario */
-.muted {
-    color: var(--texto-2);
-}
+.muted { color: var(--texto-2); }
 
 /* Tarjeta */
 .card {
@@ -108,9 +98,7 @@ h1, h2, h3, h4 {
     color: var(--rosa-texto);
 }
 
-/* ==========================================
-   Barra superior
-   ========================================== */
+/* ===== Barra superior ===== */
 
 .barra {
     background-color: var(--barra);
@@ -131,9 +119,7 @@ h1, h2, h3, h4 {
     color: var(--texto);
 }
 
-.marca:hover {
-    color: var(--texto);
-}
+.marca:hover { color: var(--texto); }
 
 .logo {
     width: 56px;
@@ -163,9 +149,7 @@ h1, h2, h3, h4 {
     font-weight: 600;
 }
 
-.menu-enlace:hover {
-    color: var(--cian-hover);
-}
+.menu-enlace:hover { color: var(--cian-hover); }
 
 /* Enlace de la página actual */
 .menu-enlace.actual {
@@ -202,9 +186,7 @@ h1, h2, h3, h4 {
     cursor: pointer;
 }
 
-.idioma-opcion:hover {
-    color: var(--cian-hover);
-}
+.idioma-opcion:hover { color: var(--cian-hover); }
 
 /* Opción elegida: mismo color que la página actual del menú */
 .idioma-opcion.actual {
@@ -212,17 +194,14 @@ h1, h2, h3, h4 {
     color: var(--cian);
 }
 
-/* ==========================================
-   Contenido
-   ========================================== */
+/* ===== Contenido ===== */
 
 .contenido {
     flex: 1;                  /* ocupa el espacio libre y empuja el pie hacia abajo */
     width: 100%;
 }
 
-/* Centra el contenido y limita su ancho.
-   Va dentro de cada página para que algunas franjas puedan ocupar todo el ancho. */
+/* Centra el contenido y limita su ancho (las franjas de lado a lado van fuera) */
 .contenedor {
     max-width: 1440px;
     margin: 0 auto;
@@ -248,13 +227,9 @@ h1, h2, h3, h4 {
 }
 
 /* Colores de texto sueltos */
-.rosa {
-    color: var(--rosa);
-}
+.rosa { color: var(--rosa); }
 
-.cian {
-    color: var(--cian);
-}
+.cian { color: var(--cian); }
 
 /* Enlace cian, en negritas y subrayado */
 .enlace-fuerte {
@@ -263,9 +238,7 @@ h1, h2, h3, h4 {
     text-decoration: underline;
 }
 
-.enlace-fuerte.chico {
-    font-size: 15px;
-}
+.enlace-fuerte.chico { font-size: 15px; }
 
 /* Etiquetas de color de los avisos */
 .etiqueta {
@@ -300,9 +273,7 @@ h1, h2, h3, h4 {
 }
 
 /* Contenedor más angosto (deportes, detalle, requisitos) */
-.contenedor.angosto {
-    max-width: 1296px;
-}
+.contenedor.angosto { max-width: 1296px; }
 
 /* Título grande de cada página */
 .titulo-pagina {
@@ -311,9 +282,7 @@ h1, h2, h3, h4 {
     line-height: 1;
 }
 
-.titulo-pagina.chico {
-    font-size: 48px;
-}
+.titulo-pagina.chico { font-size: 48px; }
 
 .subtitulo-pagina {
     margin: 8px 0 24px;
@@ -328,18 +297,12 @@ h1, h2, h3, h4 {
     color: var(--texto-2);
 }
 
-.migas a {
-    text-decoration: underline;
-}
+.migas a { text-decoration: underline; }
 
 /* Botón que ocupa todo el ancho */
-.btn-ancho {
-    width: 100%;
-}
+.btn-ancho { width: 100%; }
 
-/* ==========================================
-   Página de deportes
-   ========================================== */
+/* ===== Página de deportes ===== */
 
 /* Fila de filtros */
 .chips {
@@ -423,16 +386,13 @@ h1, h2, h3, h4 {
     color: #CFCBEF;
 }
 
-/* margin-top: auto empuja los datos hacia abajo,
-   así todas las tarjetas de una fila quedan alineadas */
+/* margin-top: auto empuja los datos abajo y alinea las tarjetas de una fila */
 .tarjeta-deporte-datos {
     margin: auto 0 18px;
     font-size: 14px;
 }
 
-/* ==========================================
-   Detalle de un deporte
-   ========================================== */
+/* ===== Detalle de un deporte ===== */
 
 .detalle-foto {
     width: 100%;
@@ -463,37 +423,11 @@ h1, h2, h3, h4 {
     color: var(--texto-2);
 }
 
-.detalle-tarjeta {
-    margin-bottom: 20px;
-}
+.detalle-tarjeta { margin-bottom: 20px; }
 
 .detalle-subtitulo {
     margin: 0 0 14px;
     font-size: 30px;
-}
-
-/* Tabla de horarios y datos */
-.tabla-datos {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.tabla-datos th,
-.tabla-datos td {
-    padding: 10px 0;
-    border-bottom: 1px solid var(--borde);
-    text-align: left;
-    font-size: 15px;
-}
-
-.tabla-datos th {
-    width: 140px;
-    color: var(--texto-2);
-    font-weight: 600;
-}
-
-.tabla-datos td {
-    font-weight: 700;
 }
 
 .lista-beneficios {
@@ -501,9 +435,7 @@ h1, h2, h3, h4 {
     padding-left: 20px;
 }
 
-.lista-beneficios li {
-    margin-bottom: 8px;
-}
+.lista-beneficios li { margin-bottom: 8px; }
 
 /* Tarjeta "Para inscribirte" con borde rosa */
 .tarjeta-inscribirte {
@@ -514,156 +446,9 @@ h1, h2, h3, h4 {
     gap: 24px;
 }
 
-.tarjeta-inscribirte .detalle-subtitulo {
-    margin-bottom: 0;
-}
+.tarjeta-inscribirte .detalle-subtitulo { margin-bottom: 0; }
 
-/* ---------- Animación de entrada (al llegar desde una tarjeta del test) ----------
-   Orden (en segundos desde que carga la página):
-   0.1  el punto aparece en el centro
-   0.5  sube un poquito y cae fuera de la pantalla
-   1.0  el fondo "sopla" desde abajo y llena la pantalla
-   1.1  el punto regresa rebotando al centro
-   1.8  el punto se estira hasta llenar la pantalla
-   2.3  todo se desvanece y entra el contenido de la página */
-
-/* Capa que cubre toda la pantalla, encima de la barra */
-.entrada {
-    /* Color del punto según la categoría del deporte */
-    --color-cat: var(--rosa);
-
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    overflow: hidden;
-    background-color: var(--fondo);
-    /* Al final se desvanece y se esconde para no tapar los clics */
-    animation: entrada-salir 0.35s ease 2.3s forwards;
-}
-
-.entrada.cat-en-equipo {
-    --color-cat: var(--cian);
-}
-
-.entrada.cat-individual {
-    --color-cat: var(--morado);
-}
-
-/* Círculo enorme que sube desde abajo (empieza en tamaño 0) */
-.entrada-fondo {
-    position: absolute;
-    left: 50%;
-    top: 100%;
-    width: 250vmax;               /* vmax = el lado más largo de la pantalla */
-    height: 250vmax;
-    border-radius: 50%;
-    background: radial-gradient(circle, #2A1A5E 0%, var(--barra) 60%);
-    transform: translate(-50%, -50%) scale(0);
-    animation: entrada-soplar 0.5s cubic-bezier(0.55, 0.055, 0.675, 0.19) 1s forwards;
-}
-
-/* El punto: un círculo con el logo adentro */
-.entrada-punto {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: 1;
-    width: 0;
-    height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border-radius: 50%;
-    background-color: var(--color-cat);
-    box-shadow: 0 0 30px var(--color-cat);
-    transform: translate(-50%, -50%);
-    /* Cuatro animaciones seguidas; cada una empieza cuando acaba la anterior */
-    animation:
-        entrada-aparecer 0.4s cubic-bezier(0.55, 0.055, 0.675, 0.19) 0.1s forwards,
-        entrada-caer 0.6s cubic-bezier(0.6, -0.28, 0.735, 0.045) 0.5s forwards,
-        entrada-subir 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.1s forwards,
-        entrada-estirar 0.5s cubic-bezier(0.86, 0, 0.07, 1) 1.8s forwards;
-}
-
-.entrada-punto img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    /* El logo se apaga cuando el punto se estira */
-    animation: entrada-salir 0.2s ease 1.8s forwards;
-}
-
-/* Cada bloque de la página entra desde abajo, uno tras otro */
-.con-entrada > * {
-    opacity: 0;
-    animation: entrada-contenido 0.7s ease 2.3s forwards;
-}
-
-.con-entrada > *:nth-child(2) {
-    animation-delay: 2.45s;
-}
-
-.con-entrada > *:nth-child(3) {
-    animation-delay: 2.6s;
-}
-
-@keyframes entrada-aparecer {
-    from { width: 0; height: 0; }
-    to   { width: 64px; height: 64px; }
-}
-
-/* Sube un poquito (toma impulso) y cae fuera de la pantalla */
-@keyframes entrada-caer {
-    0%   { top: 50%; }
-    50%  { top: 40%; }
-    100% { top: 115%; }
-}
-
-/* Regresa desde abajo, se pasa un poco y se acomoda en el centro */
-@keyframes entrada-subir {
-    0%   { top: 115%; }
-    50%  { top: 40%; }
-    100% { top: 50%; }
-}
-
-/* Se estira hasta llenar la pantalla y toma el color del fondo */
-@keyframes entrada-estirar {
-    0%   { width: 64px; height: 64px; border-radius: 50%; }
-    50%  { border-radius: 18px; }
-    100% { width: 100vw; height: 100vh; border-radius: 0;
-           background-color: var(--fondo); box-shadow: none; }
-}
-
-@keyframes entrada-soplar {
-    to { top: 50%; transform: translate(-50%, -50%) scale(1); }
-}
-
-/* Se desvanece y deja de tapar la página */
-@keyframes entrada-salir {
-    to { opacity: 0; visibility: hidden; }
-}
-
-@keyframes entrada-contenido {
-    from { opacity: 0; transform: translateY(50px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Con movimiento reducido no hay animación de entrada: la página carga normal */
-@media (prefers-reduced-motion: reduce) {
-    .entrada {
-        display: none;
-    }
-
-    .con-entrada > * {
-        opacity: 1;
-        animation: none;
-    }
-}
-
-/* ==========================================
-   Requisitos de un deporte
-   ========================================== */
+/* ===== Requisitos de un deporte ===== */
 
 /* Título a la izquierda y foto a la derecha */
 .requisitos-encabezado {
@@ -690,9 +475,7 @@ h1, h2, h3, h4 {
     align-items: start;
 }
 
-.requisitos-tarjeta {
-    padding: 28px;
-}
+.requisitos-tarjeta { padding: 28px; }
 
 /* Lista con palomitas cian */
 .lista-palomitas {
@@ -755,37 +538,24 @@ h1, h2, h3, h4 {
     color: var(--texto-2);
 }
 
-.lista-reglas li {
-    margin-bottom: 6px;
-}
+.lista-reglas li { margin-bottom: 6px; }
 
 /* Pantallas medianas: una columna */
 @media (max-width: 1100px) {
     .requisitos-encabezado,
-    .requisitos-columnas {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .requisitos-columnas { grid-template-columns: minmax(0, 1fr); }
 
-    .cuadricula-objetos {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .cuadricula-objetos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ==========================================
-   Test "Encuentra tu deporte"
-   ========================================== */
+/* ===== Test "Encuentra tu deporte" ===== */
 
-.titulo-pagina.grande {
-    font-size: 80px;
-}
+.titulo-pagina.grande { font-size: 80px; }
 
 /* El encabezado deja menos espacio abajo porque luego viene la franja */
-.encuesta-encabezado {
-    padding-bottom: 8px;
-}
+.encuesta-encabezado { padding-bottom: 8px; }
 
-/* Franja de lado a lado con brillo neón morado, azul y rosa.
-   Va fuera del .contenedor, por eso ocupa toda la pantalla. */
+/* Franja de lado a lado (fuera del .contenedor) con brillo neón morado, azul y rosa */
 .encuesta-franja {
     position: relative;
     margin-bottom: 40px;
@@ -877,9 +647,7 @@ h1, h2, h3, h4 {
     cursor: pointer;
 }
 
-.opcion:hover {
-    border-color: var(--cian);
-}
+.opcion:hover { border-color: var(--cian); }
 
 .opcion input {
     flex-shrink: 0;
@@ -905,9 +673,7 @@ h1, h2, h3, h4 {
     margin-top: 28px;
 }
 
-.encuesta-acciones .btn {
-    box-shadow: 0 0 22px rgba(255, 61, 174, 0.6);
-}
+.encuesta-acciones .btn { box-shadow: 0 0 22px rgba(255, 61, 174, 0.6); }
 
 .resultado-todas {
     color: var(--texto-2);
@@ -941,12 +707,9 @@ h1, h2, h3, h4 {
 }
 
 /* El JavaScript agrega esta clase para cerrar el overlay */
-.overlay.cerrado {
-    display: none;
-}
+.overlay.cerrado { display: none; }
 
-/* Mide al menos lo alto de la pantalla y centra todo.
-   Si es más alto (celular), crece y el overlay deja bajar con scroll. */
+/* Al menos lo alto de la pantalla; si es más alto (celular) se baja con scroll */
 .overlay-contenido {
     min-height: 100%;
     display: flex;
@@ -958,9 +721,7 @@ h1, h2, h3, h4 {
 }
 
 /* Mientras el overlay está abierto, la página de atrás no se mueve */
-body:has(.overlay:not(.cerrado)) {
-    overflow: hidden;
-}
+body:has(.overlay:not(.cerrado)) { overflow: hidden; }
 
 /* Botón X arriba a la derecha */
 .overlay-cerrar {
@@ -990,12 +751,9 @@ body:has(.overlay:not(.cerrado)) {
     text-align: center;
 }
 
-.overlay-repetir {
-    box-shadow: 0 0 22px rgba(255, 61, 174, 0.6);
-}
+.overlay-repetir { box-shadow: 0 0 22px rgba(255, 61, 174, 0.6); }
 
-/* Fila de tarjetas: todas del mismo tamaño y con la misma separación.
-   flex-wrap las baja de renglón si no caben. */
+/* Fila de tarjetas iguales; flex-wrap las baja de renglón si no caben */
 .resultados-lista {
     display: flex;
     flex-wrap: wrap;
@@ -1006,96 +764,39 @@ body:has(.overlay:not(.cerrado)) {
     list-style: none;
 }
 
-/* Tiempos de las animaciones.
-   --i es el número de la tarjeta y --total cuántas hay (vienen del HTML). */
+/* Tiempos: --i es el número de la tarjeta y --total cuántas hay (vienen del HTML) */
 .resultado {
-    /* 1. Caen como lluvia: cada tarjeta 0.25 s después que la anterior.
-          La caída (con sus 2 botecitos) dura 0.9 s. */
+    /* 1. Caen como lluvia: una cada 0.25 s; cada caída dura 0.6 s */
     --retraso-caida: calc(0.2s + var(--i) * 0.25s);
-    /* El primer golpe contra el piso ("¡PUM!") pasa al 55 % de la caída */
-    --momento-golpe: calc(var(--retraso-caida) + 0.5s);
-    /* Al terminar de rebotar, empieza a flotar */
-    --retraso-flota: calc(var(--retraso-caida) + 0.9s);
-    /* Momento en que termina de rebotar la ÚLTIMA tarjeta */
-    --fin-caidas: calc(0.2s + (var(--total) - 1) * 0.25s + 0.9s);
+    /* Momento en que termina de caer la ÚLTIMA tarjeta */
+    --fin-caidas: calc(0.2s + (var(--total) - 1) * 0.25s + 0.6s);
     /* 2. Entonces TODAS tiemblan juntas durante 0.7 s */
     --inicio-temblor: calc(var(--fin-caidas) + 0.1s);
     /* 3. Después se voltean de golpe una por una, cada 0.2 s */
     --retraso-giro: calc(var(--inicio-temblor) + 0.75s + var(--i) * 0.2s);
 
-    position: relative;       /* para colocar la sombra y la onda */
     width: 240px;
     height: 360px;
 }
 
-/* Un ala del logo por tarjeta, en el orden del logo:
-   1.ª amarilla, 2.ª rosa, 3.ª morada y 4.ª cian.
-   "4n+1" quiere decir la 1.ª, 5.ª, 9.ª...: si algún día hay más de 4,
-   los colores se repiten en el mismo orden. */
-.resultado:nth-child(4n+1) {
-    --color-ala: var(--ala-amarilla);
-}
+/* Un ala del logo por tarjeta (amarilla, rosa, morada, cian); "4n+1" repite el orden */
+.resultado:nth-child(4n+1) { --color-ala: var(--ala-amarilla); }
 
-.resultado:nth-child(4n+2) {
-    --color-ala: var(--ala-rosa);
-}
+.resultado:nth-child(4n+2) { --color-ala: var(--ala-rosa); }
 
-.resultado:nth-child(4n+3) {
-    --color-ala: var(--ala-morada);
-}
+.resultado:nth-child(4n+3) { --color-ala: var(--ala-morada); }
 
-.resultado:nth-child(4n+4) {
-    --color-ala: var(--ala-cian);
-}
+.resultado:nth-child(4n+4) { --color-ala: var(--ala-cian); }
 
-/* Sombra en el piso: crece en cada golpe y se achica en cada botecito */
-.resultado::after {
-    content: "";
-    position: absolute;
-    left: 10%;
-    right: 10%;
-    bottom: -24px;
-    height: 18px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.7), transparent 70%);
-    animation: sombra 0.9s var(--retraso-caida) both;
-}
-
-/* Onda de impacto: un contorno que sale disparado al golpear */
-.resultado::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 3px solid var(--color-ala);
-    border-radius: 18px;
-    opacity: 0;
-    pointer-events: none;     /* no estorba al mouse */
-    animation: impacto 0.5s ease-out var(--momento-golpe) forwards;
-}
-
-/* Capa 1: la caída y, después, el temblor.
-   - "deslizar" la trae desde la derecha (propiedad translate: solo de lado)
-   - "caer" la baja con rebote de pelota (propiedad transform: arriba y abajo)
-     Son propiedades distintas, por eso cada una lleva su propia curva de tiempo.
-   - "temblar" no lleva "both": así no estorba a la caída antes de empezar.
-   transform-origin abajo: al golpear se aplasta contra el piso. */
+/* Capa 1: cae desde arriba y después tiembla */
 .resultado-caida {
     height: 100%;
-    transform-origin: center bottom;
     animation:
-        deslizar 0.5s cubic-bezier(0.25, 0.6, 0.4, 1) var(--retraso-caida) both,
-        caer 0.9s linear var(--retraso-caida) both,
+        caer 0.6s ease-in var(--retraso-caida) both,
         temblar 0.7s linear var(--inicio-temblor);
 }
 
-/* Capa 2: flotar arriba y abajo sin parar.
-   Cada tarjeta dura un poco distinto, así no flotan al mismo tiempo. */
-.resultado-flota {
-    height: 100%;
-    animation: flotar calc(3s + var(--i) * 0.4s) ease-in-out var(--retraso-flota) infinite;
-}
-
-/* Capa 3: crece y muestra el contorno blanco con el mouse */
+/* Capa 2: crece y muestra el contorno blanco con el mouse */
 .resultado-zoom {
     height: 100%;
     border-radius: 18px;
@@ -1109,7 +810,7 @@ body:has(.overlay:not(.cerrado)) {
     box-shadow: 0 0 0 3px #FFFFFF, 0 0 30px rgba(255, 255, 255, 0.35);
 }
 
-/* Capa 4: el volteo. Sus dos caras están en 3D. */
+/* Capa 3: el volteo. Sus dos caras están en 3D. */
 .resultado-giro {
     position: relative;
     height: 100%;
@@ -1152,14 +853,9 @@ body:has(.overlay:not(.cerrado)) {
     border: 2px solid var(--color-ala);
     background-color: var(--tarjeta);
     box-shadow: 0 0 24px var(--color-ala);
-    /* Destello del color de la tarjeta justo cuando queda volteada */
-    animation: destello 0.6s ease-out calc(var(--retraso-giro) + 0.35s) both;
 }
 
-/* ---------- Información de la tarjeta (al estilo "product card") ----------
-   En reposo: círculo de color en la esquina, foto en medio y solo el nombre abajo.
-   Con el mouse encima: el círculo crece, la foto sube y la información
-   aparece poco a poco desde abajo. */
+/* ---------- Información de la tarjeta ("product card"): con el mouse crece el círculo, sube la foto y aparece el texto ---------- */
 
 /* Círculo de color: clip-path recorta el fondo en forma de círculo */
 .cara-atras::before {
@@ -1211,9 +907,7 @@ body:has(.overlay:not(.cerrado)) {
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
 }
 
-.cara-atras .relleno {
-    font-size: 13px;
-}
+.cara-atras .relleno { font-size: 13px; }
 
 /* Información: abajo, al principio solo se ve el nombre */
 .cara-cuerpo {
@@ -1261,9 +955,7 @@ body:has(.overlay:not(.cerrado)) {
 
 /* El círculo crece y se va hacia arriba */
 .resultado-zoom:hover .cara-atras::before,
-.resultado-zoom:focus-within .cara-atras::before {
-    clip-path: circle(220px at 80% -20%);
-}
+.resultado-zoom:focus-within .cara-atras::before { clip-path: circle(220px at 80% -20%); }
 
 /* La foto sube hasta arriba */
 .resultado-zoom:hover .cara-foto-caja,
@@ -1274,9 +966,7 @@ body:has(.overlay:not(.cerrado)) {
 
 /* La información crece */
 .resultado-zoom:hover .cara-cuerpo,
-.resultado-zoom:focus-within .cara-cuerpo {
-    height: 210px;
-}
+.resultado-zoom:focus-within .cara-cuerpo { height: 210px; }
 
 /* Aparecen una tras otra: categoría, descripción y al final el botón */
 .resultado-zoom:hover .cara-categoria,
@@ -1314,76 +1004,10 @@ body:has(.overlay:not(.cerrado)) {
     to   { opacity: 0; }
 }
 
-/* Llega de lado: desde la derecha de la pantalla hasta su lugar.
-   Termina justo cuando pega en el piso por primera vez. */
-@keyframes deslizar {
-    from { translate: 60vw 0; }
-    to   { translate: 0 0; }
-}
-
-/* Cae desde arriba como pelota: acelera al bajar ("¡PUM!"), se aplasta,
-   da 2 botecitos cada vez más chicos y se queda quieta.
-   Además viene chiquita y girada, y llega a su tamaño al primer golpe.
-   animation-timing-function en cada paso dice cómo se mueve hasta el siguiente:
-   al bajar acelera (como la gravedad) y al subir frena. */
+/* Cae desde arriba, chiquita y girada, y llega a su tamaño */
 @keyframes caer {
-    0% {
-        transform: translateY(-110vh) rotate(-20deg) scale(0.4, 0.4);
-        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);   /* acelera */
-    }
-    55% {
-        /* ¡PUM! Primer golpe: se aplasta contra el piso */
-        transform: translateY(0) rotate(0deg) scale(1.12, 0.85);
-        animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);   /* frena al subir */
-    }
-    70% {
-        /* 1.er botecito */
-        transform: translateY(-60px) rotate(3deg) scale(0.96, 1.05);
-        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    82% {
-        transform: translateY(0) rotate(0deg) scale(1.06, 0.92);
-        animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
-    }
-    90% {
-        /* 2.º botecito, más chiquito */
-        transform: translateY(-18px) rotate(-1deg) scale(1, 1);
-        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-    }
-    96% {
-        transform: translateY(0) rotate(0deg) scale(1.03, 0.97);
-        animation-timing-function: ease-out;
-    }
-    100% {
-        transform: translateY(0) rotate(0deg) scale(1, 1);
-    }
-}
-
-/* La sombra va al mismo tiempo que la caída:
-   crece en cada golpe y se achica cuando la tarjeta sube */
-@keyframes sombra {
-    0%   { transform: scale(0.3); opacity: 0;
-           animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-    55%  { transform: scale(1.25); opacity: 1;
-           animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
-    70%  { transform: scale(0.6); opacity: 0.5;
-           animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-    82%  { transform: scale(1.1); opacity: 1; }
-    90%  { transform: scale(0.85); opacity: 0.8; }
-    96%  { transform: scale(1.05); opacity: 1; }
-    100% { transform: scale(1); opacity: 0.9; }
-}
-
-/* Onda de impacto: sale del borde de la tarjeta y se desvanece */
-@keyframes impacto {
-    0%   { transform: scale(1); opacity: 0.95; }
-    100% { transform: scale(1.45); opacity: 0; }
-}
-
-/* Sube y baja suavemente */
-@keyframes flotar {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-12px); }
+    from { transform: translateY(-110vh) rotate(-20deg) scale(0.4); }
+    to   { transform: translateY(0) rotate(0deg) scale(1); }
 }
 
 /* Temblor: todas juntas, cada vez más fuerte, y se calman al final */
@@ -1401,11 +1025,7 @@ body:has(.overlay:not(.cerrado)) {
     100% { transform: translate(0, 0) rotate(0deg); }
 }
 
-/* Volteo de golpe, tipo carta de juego (dura solo 0.45 s):
-   1. Arranca lento y de repente gira muy rápido (como "power4.inOut"),
-      levantándose un poco y haciéndose más grande.
-   2. Se pasa de la media vuelta y regresa de golpe (como "back.out").
-   Las funciones van siempre en el mismo orden para que no haya brincos. */
+/* Volteo de golpe tipo carta (0.45 s): lento, rapidísimo y se pasa un poco antes de regresar */
 @keyframes voltear {
     0% {
         transform: translateY(0) rotateY(0deg) scale(1);
@@ -1421,47 +1041,21 @@ body:has(.overlay:not(.cerrado)) {
         transform: translateY(0) rotateY(176deg) scale(0.98);
         animation-timing-function: ease-in-out;
     }
-    100% {
-        transform: translateY(0) rotateY(180deg) scale(1);
-    }
+    100% { transform: translateY(0) rotateY(180deg) scale(1); }
 }
 
-/* Brillo rosa fuerte que se apaga: avisa que la tarjeta ya se volteó */
-@keyframes destello {
-    0%   { box-shadow: 0 0 0 0 rgba(255, 61, 174, 0); filter: brightness(1); }
-    30%  { box-shadow: 0 0 70px 18px var(--color-ala); filter: brightness(1.6); }
-    100% { box-shadow: 0 0 24px var(--color-ala); filter: brightness(1); }
-}
-
-/* Si la persona pidió menos movimiento en su sistema:
-   sin caída ni flotación; las tarjetas solo aparecen y cambian de cara con fade */
+/* Movimiento reducido: sin caída, solo fade */
 @media (prefers-reduced-motion: reduce) {
-    .resultado-caida {
-        animation: aparecer 0.4s ease var(--retraso-caida) both;
-    }
+    .resultado-caida { animation: aparecer 0.4s ease var(--retraso-caida) both; }
 
-    .resultado-flota,
-    .resultado::after,
-    .resultado::before {
-        animation: none;
-    }
-
-    .resultado-zoom {
-        transition: none;
-    }
+    .resultado-zoom { transition: none; }
 
     .resultado-zoom:hover,
-    .resultado-zoom:focus-within {
-        transform: none;
-    }
+    .resultado-zoom:focus-within { transform: none; }
 
-    .resultado-giro {
-        animation: none;
-    }
+    .resultado-giro { animation: none; }
 
-    .cara-frente {
-        animation: desaparecer 0.5s ease var(--retraso-giro) both;
-    }
+    .cara-frente { animation: desaparecer 0.5s ease var(--retraso-giro) both; }
 
     /* La cara de atrás ya no se gira: solo aparece encima */
     .cara-atras {
@@ -1472,14 +1066,10 @@ body:has(.overlay:not(.cerrado)) {
 
 /* Pantallas medianas: una columna de preguntas */
 @media (max-width: 1000px) {
-    .encuesta-preguntas {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .encuesta-preguntas { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ==========================================
-   Formularios (inscripción)
-   ========================================== */
+/* ===== Formularios (inscripción) ===== */
 
 /* Tarjeta centrada de máximo 820px */
 .tarjeta-formulario {
@@ -1488,9 +1078,7 @@ body:has(.overlay:not(.cerrado)) {
     padding: 32px;
 }
 
-.titulo-pagina.mediano {
-    font-size: 60px;
-}
+.titulo-pagina.mediano { font-size: 60px; }
 
 .subtitulo-pagina.chico {
     font-size: 17px;
@@ -1498,9 +1086,7 @@ body:has(.overlay:not(.cerrado)) {
 }
 
 /* Un campo: etiqueta arriba y caja abajo */
-.campo {
-    margin-bottom: 18px;
-}
+.campo { margin-bottom: 18px; }
 
 .campo label {
     display: block;
@@ -1523,9 +1109,7 @@ body:has(.overlay:not(.cerrado)) {
     font-size: 16px;
 }
 
-.campo input::placeholder {
-    color: #7C78A8;
-}
+.campo input::placeholder { color: #7C78A8; }
 
 /* Borde cian en el campo donde se está escribiendo */
 .campo input:focus,
@@ -1535,9 +1119,7 @@ body:has(.overlay:not(.cerrado)) {
 }
 
 /* Las opciones de la lista también con fondo oscuro */
-.campo option {
-    background-color: #0E0E2C;
-}
+.campo option { background-color: #0E0E2C; }
 
 /* Dos campos lado a lado */
 .fila-campos {
@@ -1568,9 +1150,7 @@ body:has(.overlay:not(.cerrado)) {
 }
 
 /* Confirmación */
-.confirmacion-texto {
-    margin: 0 0 24px;
-}
+.confirmacion-texto { margin: 0 0 24px; }
 
 .confirmacion-acciones {
     display: flex;
@@ -1579,9 +1159,7 @@ body:has(.overlay:not(.cerrado)) {
     gap: 20px;
 }
 
-/* ==========================================
-   Acceso administrador
-   ========================================== */
+/* ===== Acceso administrador ===== */
 
 /* Ocupa toda la pantalla y centra la tarjeta */
 .login-pantalla {
@@ -1611,14 +1189,10 @@ body:has(.overlay:not(.cerrado)) {
     line-height: 1.05;
 }
 
-.login-texto {
-    margin: 0 0 22px;
-}
+.login-texto { margin: 0 0 22px; }
 
 /* Los campos del login van alineados a la izquierda */
-.login-tarjeta form {
-    text-align: left;
-}
+.login-tarjeta form { text-align: left; }
 
 /* Recuadro rosa oscuro del error */
 .alerta-login {
@@ -1637,13 +1211,9 @@ body:has(.overlay:not(.cerrado)) {
     text-decoration: underline;
 }
 
-/* ==========================================
-   Panel del administrador
-   ========================================== */
+/* ===== Panel del administrador ===== */
 
-.admin-barra {
-    padding: 10px 28px;
-}
+.admin-barra { padding: 10px 28px; }
 
 .admin-logo {
     width: 48px;
@@ -1689,14 +1259,9 @@ body:has(.overlay:not(.cerrado)) {
     font-weight: 700;
 }
 
-.admin-menu-enlace:hover {
-    color: var(--cian-hover);
-}
+.admin-menu-enlace:hover { color: var(--cian-hover); }
 
-/* Marcar en el menú la sección actual, solo con CSS:
-   :target es la sección a la que saltamos con #.
-   Si saltamos a #inscritos, se marca "Inscripciones";
-   si no hay ninguna (#anuncios o recién entramos), se marca "Anuncios". */
+/* Marca en el menú la sección actual con :target (#inscritos o, si no, Anuncios) */
 .admin-cuerpo:has(#inscritos:target) .enlace-inscritos,
 .admin-cuerpo:not(:has(#inscritos:target)) .enlace-anuncios {
     background-color: var(--menu-actual);
@@ -1709,18 +1274,14 @@ body:has(.overlay:not(.cerrado)) {
     gap: 24px;
 }
 
-.admin-tarjeta {
-    padding: 28px;
-}
+.admin-tarjeta { padding: 28px; }
 
 .admin-titulo {
     margin: 0 0 6px;
     font-size: 36px;
 }
 
-.admin-subtitulo {
-    margin: 0;
-}
+.admin-subtitulo { margin: 0; }
 
 /* Título a la izquierda y filtro a la derecha */
 .admin-tarjeta-encabezado {
@@ -1763,14 +1324,10 @@ body:has(.overlay:not(.cerrado)) {
     cursor: pointer;
 }
 
-.btn-borde:hover {
-    border-color: var(--cian);
-}
+.btn-borde:hover { border-color: var(--cian); }
 
 /* Scroll horizontal cuando la tabla no cabe (celular) */
-.tabla-scroll {
-    overflow-x: auto;
-}
+.tabla-scroll { overflow-x: auto; }
 
 .tabla-admin {
     width: 100%;
@@ -1793,9 +1350,7 @@ body:has(.overlay:not(.cerrado)) {
     color: var(--texto-2);
 }
 
-.negritas {
-    font-weight: 700;
-}
+.negritas { font-weight: 700; }
 
 /* Pantallas medianas: el menú lateral pasa arriba */
 @media (max-width: 900px) {
@@ -1804,9 +1359,7 @@ body:has(.overlay:not(.cerrado)) {
         padding: 20px 16px;
     }
 
-    .admin-barra {
-        padding: 10px 16px;
-    }
+    .admin-barra { padding: 10px 16px; }
 
     .filtro .campo {
         width: auto;
@@ -1814,14 +1367,10 @@ body:has(.overlay:not(.cerrado)) {
     }
 }
 
-/* ==========================================
-   Avisos (anuncios): página pública, panel y aviso publicado
-   ========================================== */
+/* ===== Avisos (anuncios): página pública, panel y aviso publicado ===== */
 
 /* Contenedor angosto, como en bocetos/5 */
-.avisos-pagina {
-    max-width: 916px;
-}
+.avisos-pagina { max-width: 916px; }
 
 .lista-avisos {
     display: flex;
@@ -1887,9 +1436,7 @@ body:has(.overlay:not(.cerrado)) {
 }
 
 /* Estado vacío */
-.aviso-vacio {
-    text-align: center;
-}
+.aviso-vacio { text-align: center; }
 
 .aviso-vacio-titulo {
     margin: 0 0 6px;
@@ -1938,16 +1485,11 @@ a.aviso-mini:hover {
     outline: 1px solid var(--borde);
 }
 
-/* Filtro con JavaScript (anuncios.js): el aviso se desvanece y se encoge un poco.
-   Solo cambian transform y opacity (lo más ligero para el navegador). */
-.lista-avisos .aviso {
-    transition: opacity 0.25s ease, transform 0.25s ease;
-}
+/* Filtro de anuncios.js: el aviso se desvanece y se encoge (solo transform y opacity) */
+.lista-avisos .aviso { transition: opacity 0.25s ease, transform 0.25s ease; }
 
 /* "hidden" lo pone el filtro; sin esta regla, display: flex le ganaría */
-.aviso[hidden] {
-    display: none;
-}
+.aviso[hidden] { display: none; }
 
 .lista-avisos .aviso.saliendo {
     opacity: 0;
@@ -1975,9 +1517,7 @@ a.aviso-mini:hover {
     font-weight: 600;
 }
 
-.aviso-mensaje-exito {
-    margin-bottom: 20px;
-}
+.aviso-mensaje-exito { margin-bottom: 20px; }
 
 .form-anuncio textarea {
     width: 100%;
@@ -1997,9 +1537,7 @@ a.aviso-mini:hover {
 }
 
 /* Campo con error: borde rosa */
-.campo [aria-invalid="true"] {
-    border-color: var(--rosa);
-}
+.campo [aria-invalid="true"] { border-color: var(--rosa); }
 
 /* Debajo de cada campo: el error a la izquierda y el contador a la derecha */
 .campo-pie {
@@ -2014,9 +1552,7 @@ a.aviso-mini:hover {
     color: #FFB3DA;
 }
 
-.error-campo:empty {
-    margin: 0;
-}
+.error-campo:empty { margin: 0; }
 
 .contador {
     margin-top: 6px;
@@ -2026,13 +1562,9 @@ a.aviso-mini:hover {
 }
 
 /* Cuando ya casi no quedan letras, el contador se pone rosa */
-.contador.casi-lleno {
-    color: var(--rosa);
-}
+.contador.casi-lleno { color: var(--rosa); }
 
-.vista-previa {
-    margin: 6px 0 20px;
-}
+.vista-previa { margin: 6px 0 20px; }
 
 .vista-previa-etiqueta {
     margin: 0 0 10px;
@@ -2043,9 +1575,7 @@ a.aviso-mini:hover {
     color: var(--texto-2);
 }
 
-.vista-previa .aviso {
-    background-color: #0E0E2C;
-}
+.vista-previa .aviso { background-color: #0E0E2C; }
 
 .cancelar-edicion {
     display: inline-block;
@@ -2070,13 +1600,9 @@ a.aviso-mini:hover {
     overflow-wrap: anywhere;
 }
 
-.anuncio-fila-titulo a {
-    color: var(--texto);
-}
+.anuncio-fila-titulo a { color: var(--texto); }
 
-.anuncio-fila-titulo a:hover {
-    color: var(--cian-hover);
-}
+.anuncio-fila-titulo a:hover { color: var(--cian-hover); }
 
 .anuncio-fila-fecha {
     margin: 0;
@@ -2102,9 +1628,7 @@ a.aviso-mini:hover {
     color: #FFB3DA;
 }
 
-.btn-borde.peligro:hover {
-    border-color: var(--rosa);
-}
+.btn-borde.peligro:hover { border-color: var(--rosa); }
 
 .btn.peligro {
     background-color: #E5367F;
@@ -2127,13 +1651,9 @@ a.aviso-mini:hover {
 }
 
 /* ::backdrop es el fondo oscuro que pone el navegador detrás de la ventana */
-.modal::backdrop {
-    background-color: rgba(6, 5, 22, 0.75);
-}
+.modal::backdrop { background-color: rgba(6, 5, 22, 0.75); }
 
-.modal[open] {
-    animation: aparecer 0.2s ease;
-}
+.modal[open] { animation: aparecer 0.2s ease; }
 
 .modal-titulo {
     margin: 0 0 8px;
@@ -2155,9 +1675,7 @@ a.aviso-mini:hover {
 }
 
 @media (max-width: 1100px) {
-    .admin-anuncios {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .admin-anuncios { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {
@@ -2166,9 +1684,7 @@ a.aviso-mini:hover {
         align-items: flex-start;
     }
 
-    .aviso {
-        gap: 14px;
-    }
+    .aviso { gap: 14px; }
 
     .aviso-icono {
         width: 44px;
@@ -2176,13 +1692,7 @@ a.aviso-mini:hover {
     }
 }
 
-/* ---------- Animación "¡Anuncio publicado!" ----------
-   Como cuando se hace una transferencia (en segundos):
-   0.0  un círculo verde crece desde el centro hasta llenar la pantalla
-   0.5  se dibuja el círculo de la palomita
-   0.9  se dibuja la palomita
-   1.2  aparece el texto
-   2.0  todo se desvanece y entra el aviso (clase .con-entrada, a los 2.3 s) */
+/* ---------- Animación "¡Anuncio publicado!": círculo verde, palomita, texto y entra el aviso ---------- */
 
 .exito {
     position: fixed;
@@ -2227,8 +1737,7 @@ a.aviso-mini:hover {
     stroke-linejoin: round;
 }
 
-/* Para "dibujar" una línea: su guion mide lo que toda la línea (stroke-dasharray)
-   y lo vamos recorriendo (stroke-dashoffset) de todo escondido a todo visible */
+/* Para "dibujar" una línea se recorre stroke-dashoffset de todo escondido a visible */
 .exito-circulo {
     stroke-dasharray: 151;        /* 2 × pi × 24 ≈ 151: lo que mide el círculo */
     stroke-dashoffset: 151;
@@ -2262,11 +1771,33 @@ a.aviso-mini:hover {
     to { stroke-dashoffset: 0; }
 }
 
-/* Con movimiento reducido: sin la animación; el aviso aparece normal
-   (el mensaje "¡Anuncio publicado!" sigue en el panel como texto) */
+/* Al final la capa verde se desvanece y deja de tapar la página */
+@keyframes entrada-salir {
+    to { opacity: 0; visibility: hidden; }
+}
+
+/* Después, cada bloque del aviso entra desde abajo, uno tras otro */
+.con-entrada > * {
+    opacity: 0;
+    animation: entrada-contenido 0.7s ease 2.3s forwards;
+}
+
+.con-entrada > *:nth-child(2) { animation-delay: 2.45s; }
+
+.con-entrada > *:nth-child(3) { animation-delay: 2.6s; }
+
+@keyframes entrada-contenido {
+    from { opacity: 0; transform: translateY(50px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Movimiento reducido: sin animación, el aviso aparece normal */
 @media (prefers-reduced-motion: reduce) {
-    .exito {
-        display: none;
+    .exito { display: none; }
+
+    .con-entrada > * {
+        opacity: 1;
+        animation: none;
     }
 
     .lista-avisos .aviso,
@@ -2276,10 +1807,7 @@ a.aviso-mini:hover {
     }
 }
 
-/* ==========================================
-   Páginas de las tarjetas del Inicio (info.html y galeria.html)
-   ==========================================
-   --color-pagina es el color de su tarjeta en el Inicio (viene de contenido.py) */
+/* ===== Páginas de las tarjetas del Inicio (info.html y galeria.html) · --color-pagina es el color de su tarjeta en el Inicio (viene de contenido.py) ===== */
 
 /* Texto solo para lectores de pantalla (no se ve, pero se lee en voz alta) */
 .oculto {
@@ -2305,9 +1833,7 @@ a.aviso-mini:hover {
 }
 
 .info-migas,
-.info-migas a {
-    color: #F2F0FF;
-}
+.info-migas a { color: #F2F0FF; }
 
 .info-franja-icono {
     width: 52px;
@@ -2328,18 +1854,14 @@ a.aviso-mini:hover {
     gap: 32px;
 }
 
-.info-seccion {
-    margin: 0;
-}
+.info-seccion { margin: 0; }
 
 .info-subtitulo {
     margin: 0 0 8px;
     font-size: 40px;
 }
 
-.info-subtitulo.chico {
-    font-size: 28px;
-}
+.info-subtitulo.chico { font-size: 28px; }
 
 /* El número de fuente: [1] */
 .cita {
@@ -2355,9 +1877,7 @@ a.aviso-mini:hover {
     gap: 18px;
 }
 
-.info-cifra {
-    border-top: 4px solid var(--color-pagina);
-}
+.info-cifra { border-top: 4px solid var(--color-pagina); }
 
 .info-cifra-numero {
     margin: 0 0 8px;
@@ -2488,9 +2008,7 @@ a.aviso-mini:hover {
     animation: barra-crecer 0.9s ease-out 0.2s both;
 }
 
-.info-barra.a .info-barra-relleno {
-    background-color: #4B4690;
-}
+.info-barra.a .info-barra-relleno { background-color: #4B4690; }
 
 .info-barra.b .info-barra-relleno {
     background-color: var(--color-pagina);
@@ -2589,9 +2107,7 @@ a.aviso-mini:hover {
     border: 2px solid var(--cian);
 }
 
-.info-ayuda .info-subtitulo {
-    font-size: 30px;
-}
+.info-ayuda .info-subtitulo { font-size: 30px; }
 
 .info-ayuda-fuente {
     margin: 8px 0 0;
@@ -2623,9 +2139,7 @@ a.aviso-mini:hover {
 }
 
 /* Al saltar a una fuente desde [1], se marca un momento */
-.info-fuentes li:target {
-    color: var(--texto);
-}
+.info-fuentes li:target { color: var(--texto); }
 
 /* ---------- Galerías ---------- */
 .galeria-datos {
@@ -2635,9 +2149,7 @@ a.aviso-mini:hover {
     margin: 0;
 }
 
-.galeria-dato {
-    padding: 18px 20px;
-}
+.galeria-dato { padding: 18px 20px; }
 
 .galeria-dato dt {
     font-size: 13px;
@@ -2670,9 +2182,7 @@ a.aviso-mini:hover {
     color: var(--texto);
 }
 
-.galeria-enlace:hover {
-    color: var(--texto);
-}
+.galeria-enlace:hover { color: var(--texto); }
 
 /* Las fotos de los equipos crecen un poco con el mouse */
 .galeria-foto:has(.galeria-enlace):hover {
@@ -2710,21 +2220,15 @@ a.aviso-mini:hover {
     font-size: 17px;
 }
 
-.galeria-flecha {
-    color: var(--color-pagina);
-}
+.galeria-flecha { color: var(--color-pagina); }
 
 /* Pantallas medianas */
 @media (max-width: 1100px) {
     .info-cifras,
-    .galeria-datos {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .galeria-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     .info-beneficios,
-    .galeria {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .galeria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     /* Los pasos van uno debajo de otro y la flecha apunta hacia abajo */
     .info-pasos {
@@ -2746,22 +2250,14 @@ a.aviso-mini:hover {
     .info-cifras,
     .info-beneficios,
     .galeria,
-    .galeria-datos {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .galeria-datos { grid-template-columns: minmax(0, 1fr); }
 
-    .info-subtitulo {
-        font-size: 32px;
-    }
+    .info-subtitulo { font-size: 32px; }
 
-    .info-intro {
-        font-size: 17px;
-    }
+    .info-intro { font-size: 17px; }
 
     /* En la tabla, el nombre del dato va arriba de sus barras */
-    .info-tabla thead {
-        display: none;
-    }
+    .info-tabla thead { display: none; }
 
     .info-tabla tbody th,
     .info-tabla td {
@@ -2779,18 +2275,12 @@ a.aviso-mini:hover {
 
 /* Con movimiento reducido: las barras aparecen ya llenas */
 @media (prefers-reduced-motion: reduce) {
-    .info-barra-relleno {
-        animation: none;
-    }
+    .info-barra-relleno { animation: none; }
 
-    .galeria-foto {
-        transition: none;
-    }
+    .galeria-foto { transition: none; }
 }
 
-/* ==========================================
-   Página 404
-   ========================================== */
+/* ===== Página 404 ===== */
 
 .error-tarjeta {
     max-width: 640px;
@@ -2806,18 +2296,12 @@ a.aviso-mini:hover {
 
 /* Pantallas medianas */
 @media (max-width: 1100px) {
-    .cuadricula-deportes {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .cuadricula-deportes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-    .detalle-columnas {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .detalle-columnas { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ==========================================
-   Página de inicio
-   ========================================== */
+/* ===== Página de inicio ===== */
 
 /* Franja de arriba */
 .portada {
@@ -2825,9 +2309,7 @@ a.aviso-mini:hover {
     border-bottom: 1px solid var(--borde);
 }
 
-/* Columnas: logo (340px) · título (auto: lo que necesite) · foto (entre 260 y 460px).
-   "auto" en lugar de "1fr": así el título en inglés ("TOMORROW", más ancho
-   que "MAÑANA") toma su espacio y la foto se achica, en vez de salirse de la pantalla. */
+/* Columnas: logo · título (auto, cabe "TOMORROW" en inglés) · foto (260 a 460px) */
 .portada-columnas {
     display: grid;
     grid-template-columns: 340px auto minmax(260px, 460px);
@@ -2854,27 +2336,18 @@ a.aviso-mini:hover {
 }
 
 /* Cada parte del título va en su propia línea */
-.portada-titulo .linea {
-    display: block;
-}
+.portada-titulo .linea { display: block; }
 
 .portada-titulo .chica {
     font-size: 52px;
     margin-top: 32px;
 }
 
-/* En computadoras de menos de ~1440px de ancho, el título se achica un poco
-   (6.4 % del ancho de la pantalla) para que quepan las tres columnas.
-   A 1440px o más se queda en 92px, como en el boceto.
-   (Va después de las reglas de arriba para ganarles.) */
+/* Menos de ~1440px: el título se achica (6.4vw); desde 1440px queda en 92px como el boceto */
 @media (min-width: 1101px) {
-    .portada-titulo {
-        font-size: min(92px, 6.4vw);
-    }
+    .portada-titulo { font-size: min(92px, 6.4vw); }
 
-    .portada-titulo .chica {
-        font-size: min(52px, 3.6vw);
-    }
+    .portada-titulo .chica { font-size: min(52px, 3.6vw); }
 }
 
 .portada-frase {
@@ -3006,9 +2479,7 @@ a.aviso-mini:hover {
     gap: 20px;
 }
 
-.inicio-lateral .card {
-    padding: 22px;
-}
+.inicio-lateral .card { padding: 22px; }
 
 .lateral-encabezado {
     display: flex;
@@ -3029,9 +2500,7 @@ a.aviso-mini:hover {
     background-color: #1E1B47;
 }
 
-.aviso-mini p {
-    margin: 0;
-}
+.aviso-mini p { margin: 0; }
 
 .aviso-mini .aviso-mini-titulo {
     margin-top: 6px;
@@ -3039,9 +2508,7 @@ a.aviso-mini:hover {
     font-size: 15px;
 }
 
-.aviso-mini-fecha {
-    font-size: 13px;
-}
+.aviso-mini-fecha { font-size: 13px; }
 
 /* Evento: cuadro de fecha y datos */
 .evento {
@@ -3051,9 +2518,7 @@ a.aviso-mini:hover {
     margin-top: 12px;
 }
 
-.evento p {
-    margin: 0;
-}
+.evento p { margin: 0; }
 
 .evento-fecha {
     flex-shrink: 0;           /* el cuadro no se hace más chico */
@@ -3082,9 +2547,7 @@ a.aviso-mini:hover {
     font-size: 15px;
 }
 
-.evento-lugar {
-    font-size: 13px;
-}
+.evento-lugar { font-size: 13px; }
 
 /* Pantallas medianas: las columnas se ponen una debajo de otra */
 @media (max-width: 1100px) {
@@ -3100,324 +2563,9 @@ a.aviso-mini:hover {
         max-width: 560px;
     }
 
-    .inicio-columnas {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .inicio-columnas { grid-template-columns: minmax(0, 1fr); }
 
-    .tarjetas-color {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-/* ==========================================
-   Bienvenida: la mariposa que forma el logo
-   ==========================================
-   La mariposa sigue una línea curva (offset-path) que arma vuelo.py:
-   entra curveando desde un punto al azar, da una vuelta en círculo,
-   pasa RECTO por las letras, sube en curva y baja en espiral a su lugar.
-   Siempre va a la misma velocidad (animación "linear").
-
-   Los tiempos vienen de Flask:
-     --duracion  cuánto dura el vuelo (en .bienvenida)
-     --retraso   cuándo aparece cada letra (en cada .letra)
-   y de ahí salen los demás:
-     --aterriza  el momento en que se posa (0.3 s + duración)
-     después aparecen el aro, el lema, el lugar y el botón "Entrar" */
-
-/* Toda la pantalla, con un brillo morado en medio como el logo */
-.bienvenida {
-    position: relative;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 16px;
-    overflow: hidden;             /* la mariposa entra desde fuera de la pantalla */
-    text-align: center;
-    background: radial-gradient(circle at 50% 40%, #2A1A5E 0%, var(--fondo) 65%);
-    /* Momento en que la mariposa se posa (si no llega --duracion, usa 6 s) */
-    --aterriza: calc(0.3s + var(--duracion, 6s));
-}
-
-/* El logo: mariposa arriba y nombre abajo.
-   Siempre mide lo mismo (letras de 124 px) porque la ruta de vuelo.py
-   está en píxeles para ese tamaño. En pantallas chicas lo achicamos
-   completo con "zoom" (ver abajo), y la ruta se achica junto con él. */
-.bienvenida-logo {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-family: "Barlow", Arial, sans-serif;
-    font-style: normal;
-    font-weight: 900;
-    font-size: 124px;
-    line-height: 1;
-    letter-spacing: 0.01em;
-}
-
-/* zoom achica todo el logo, incluida la ruta de la mariposa.
-   El vuelo mide unos 1060 px de ancho a tamaño completo, así que
-   cada tamaño de pantalla usa un zoom con el que todo el vuelo cabe. */
-@media (max-width: 1100px) {
-    .bienvenida-logo { zoom: 0.85; }
-}
-
-@media (max-width: 900px) {
-    .bienvenida-logo { zoom: 0.7; }
-}
-
-@media (max-width: 760px) {
-    .bienvenida-logo { zoom: 0.55; }
-}
-
-@media (max-width: 600px) {
-    .bienvenida-logo { zoom: 0.45; }
-}
-
-@media (max-width: 480px) {
-    .bienvenida-logo { zoom: 0.38; }
-}
-
-@media (max-width: 400px) {
-    .bienvenida-logo { zoom: 0.32; }
-}
-
-/* Lugar donde se posa la mariposa */
-.mariposa-lugar {
-    position: relative;
-    width: 1.9em;
-    height: 1.9em;
-    margin-bottom: 0.3em;
-}
-
-/* Aro delgado alrededor de la mariposa (como en el logo); aparece al posarse */
-.mariposa-lugar::before {
-    content: "";
-    position: absolute;
-    inset: -0.14em;
-    border: 2px solid rgba(190, 186, 230, 0.25);
-    border-radius: 50%;
-    box-shadow: inset 0 0 0.5em rgba(139, 92, 246, 0.35);
-    opacity: 0;
-    animation: anillo 0.6s ease-out var(--aterriza) forwards;
-}
-
-/* Capa 1: el vuelo.
-   offset-path es la línea que sigue (viene de Flask en --ruta).
-   offset-rotate: 0deg = no se voltea hacia donde va, solo avanza.
-   "volar" la lleva de 0 % a 100 % de la línea a velocidad pareja (linear).
-   (El tamaño va en la capa de adentro: si fuera aquí, también
-   achicaría la ruta completa.) */
-.mariposa-vuelo {
-    position: absolute;
-    inset: 0;
-    z-index: 2;                   /* va por encima de las letras */
-    offset-path: var(--ruta);
-    offset-rotate: 0deg;
-    animation: volar var(--duracion, 6s) linear 0.3s both;
-}
-
-/* Capa 2: se mece un poquito, como las mariposas de verdad, y crece.
-   "crecer" la hace chiquita al entrar y grande al llegar a su lugar:
-   su curva de tiempo hace que crezca más al final, cuando se acerca.
-   perspective da la profundidad para ver la mariposa en 3D. */
-.mariposa-meneo {
-    display: block;
-    width: 100%;
-    height: 100%;
-    perspective: 8em;
-    animation:
-        menear 1.6s ease-in-out infinite,
-        crecer var(--duracion, 6s) cubic-bezier(0.75, 0, 1, 1) 0.3s both;
-}
-
-/* Capa 3: la mariposa en 3D.
-   Mientras vuela va inclinada (casi de perfil);
-   al posarse se pone de frente, como en el logo. */
-.mariposa {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;     /* sus mitades se mueven en 3D */
-    animation: postura var(--duracion, 6s) ease-in-out 0.3s both;
-}
-
-/* Cada mitad gira sobre el cuerpo (el centro de la mariposa).
-   --sentido hace que las dos mitades suban hacia el mismo lado.
-   1.º mientras vuela: "dos aletazos y planear" sin parar
-   2.º ya posada, "reposar" (va después en la lista, así que le gana a "aletear") */
-.mitad {
-    position: absolute;
-    top: 0;
-    width: 50%;
-    height: 100%;
-    animation:
-        aletear 1.5s 0.3s infinite,
-        reposar 3s ease-in-out var(--aterriza) infinite;
-}
-
-.mitad svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    filter: drop-shadow(0 0 0.12em rgba(139, 92, 246, 0.8));  /* brillo morado */
-}
-
-/* La mitad izquierda gira sobre su orilla derecha (el cuerpo) */
-.mitad-izquierda {
-    --sentido: -1;
-    left: 0;
-    transform-origin: right center;
-}
-
-/* La mitad derecha gira sobre su orilla izquierda (el cuerpo) */
-.mitad-derecha {
-    --sentido: 1;
-    left: 50%;
-    transform-origin: left center;
-}
-
-/* El nombre */
-.bienvenida-nombre {
-    position: relative;
-    z-index: 1;
-    white-space: nowrap;
-}
-
-/* Cada letra aparece cuando la mariposa pasa enfrente (--retraso viene de Flask) */
-.letra {
-    display: inline-block;
-    animation: letra-aparece 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.4) var(--retraso) both;
-}
-
-/* Lema con una rayita cian de cada lado, como en el logo */
-.bienvenida-lema {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 0.9em 0 0;
-    font-size: clamp(13px, 2.2vw, 22px);
-    font-weight: 600;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: #D9D2FF;
-    animation: subir-aparecer 0.6s ease calc(var(--aterriza) + 0.1s) both;
-}
-
-.bienvenida-lema::before,
-.bienvenida-lema::after {
-    content: "";
-    width: 2.2em;
-    height: 2px;
-    background-color: var(--cian);
-}
-
-.bienvenida-lugar {
-    margin: 10px 0 0;
-    font-size: clamp(11px, 1.6vw, 16px);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--texto-2);
-    animation: subir-aparecer 0.6s ease calc(var(--aterriza) + 0.3s) both;
-}
-
-/* Botón "Entrar": aparece al final y luego "late" con un brillo rosa */
-.bienvenida-entrar {
-    min-width: 180px;
-    margin-top: 34px;
-    font-size: 18px;
-    animation:
-        subir-aparecer 0.6s ease calc(var(--aterriza) + 0.6s) both,
-        latir 1.8s ease-in-out calc(var(--aterriza) + 1.2s) infinite;
-}
-
-/* Avanza sobre la línea curva, del principio (0 %) al final (100 %) */
-@keyframes volar {
-    from { offset-distance: 0%; }
-    to   { offset-distance: 100%; }
-}
-
-/* Entra chiquita y termina de su tamaño */
-@keyframes crecer {
-    from { scale: 0.35; }
-    to   { scale: 1; }
-}
-
-@keyframes menear {
-    0%, 100% { transform: translateY(0) rotate(-4deg); }
-    50%      { transform: translateY(-0.06em) rotate(4deg); }
-}
-
-/* Aleteo natural en 3D: dos aletazos y luego planea.
-   Las mitades giran sobre el cuerpo: a 80° casi se juntan
-   (de perfil solo se ven dos alas) y a 10° están abiertas.
-   Se cierran rápido (ease-in) y se abren más despacio (ease-out). */
-@keyframes aletear {
-    0% {
-        transform: rotateY(calc(var(--sentido) * 10deg));
-        animation-timing-function: ease-in;
-    }
-    15% {
-        transform: rotateY(calc(var(--sentido) * 80deg));   /* 1.er aletazo */
-        animation-timing-function: ease-out;
-    }
-    34% {
-        transform: rotateY(calc(var(--sentido) * 10deg));
-        animation-timing-function: ease-in;
-    }
-    49% {
-        transform: rotateY(calc(var(--sentido) * 80deg));   /* 2.º aletazo */
-        animation-timing-function: ease-out;
-    }
-    68% {
-        transform: rotateY(calc(var(--sentido) * 10deg));
-    }
-    100% {
-        transform: rotateY(calc(var(--sentido) * 22deg));   /* planea */
-    }
-}
-
-/* Postura: inclinada mientras vuela (casi de perfil) y de frente al posarse */
-@keyframes postura {
-    0%   { transform: rotateX(55deg) rotateY(-30deg); }
-    80%  { transform: rotateX(45deg) rotateY(-20deg); }
-    100% { transform: rotateX(0deg) rotateY(0deg); }
-}
-
-/* Posada: quieta casi todo el tiempo y de repente da dos aleteos */
-@keyframes reposar {
-    0%, 65%, 100% { transform: rotateY(0deg); }
-    75%           { transform: rotateY(calc(var(--sentido) * 45deg)); }
-    86%           { transform: rotateY(0deg); }
-}
-
-/* La letra aparece grande y borrosa, con un brillo, y se acomoda */
-@keyframes letra-aparece {
-    0% {
-        opacity: 0;
-        transform: translateY(-0.15em) scale(1.8);
-        filter: blur(0.08em);
-    }
-    60% {
-        opacity: 1;
-        transform: translateY(0) scale(0.92);
-        filter: blur(0);
-        text-shadow: 0 0 0.3em rgba(255, 255, 255, 0.9);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        text-shadow: none;
-    }
-}
-
-@keyframes anillo {
-    from { opacity: 0; transform: scale(0.6); }
-    to   { opacity: 1; transform: scale(1); }
+    .tarjetas-color { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @keyframes subir-aparecer {
@@ -3425,39 +2573,7 @@ a.aviso-mini:hover {
     to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes latir {
-    0%, 100% { box-shadow: 0 0 0 rgba(255, 61, 174, 0); }
-    50%      { box-shadow: 0 0 28px rgba(255, 61, 174, 0.75); }
-}
-
-/* Con movimiento reducido: la mariposa ya está en su lugar y todo aparece con fade */
-@media (prefers-reduced-motion: reduce) {
-    .mariposa-vuelo,
-    .mariposa-meneo,
-    .mariposa,
-    .mitad {
-        animation: none;
-    }
-
-    .mariposa-vuelo {
-        offset-path: none;
-    }
-
-    .letra,
-    .bienvenida-lema,
-    .bienvenida-lugar,
-    .mariposa-lugar::before {
-        animation: aparecer 0.6s ease 0.2s both;
-    }
-
-    .bienvenida-entrar {
-        animation: aparecer 0.6s ease 0.6s both;
-    }
-}
-
-/* ==========================================
-   Pie de página
-   ========================================== */
+/* ===== Pie de página ===== */
 
 .pie {
     background-color: var(--barra);
@@ -3470,13 +2586,9 @@ a.aviso-mini:hover {
     gap: 16px 32px;
 }
 
-.pie p {
-    margin: 0;
-}
+.pie p { margin: 0; }
 
-.pie-nombre {
-    font-size: 24px;
-}
+.pie-nombre { font-size: 24px; }
 
 .pie-centro {
     color: var(--cian);
@@ -3496,13 +2608,9 @@ a.aviso-mini:hover {
     text-decoration: underline;
 }
 
-.pie-admin:hover {
-    color: var(--texto);
-}
+.pie-admin:hover { color: var(--texto); }
 
-/* ==========================================
-   Pantallas pequeñas (celular)
-   ========================================== */
+/* ===== Pantallas pequeñas (celular) ===== */
 
 @media (max-width: 700px) {
     .barra,
@@ -3511,9 +2619,7 @@ a.aviso-mini:hover {
         padding-right: 16px;
     }
 
-    .contenedor {
-        padding: 24px 16px;
-    }
+    .contenedor { padding: 24px 16px; }
 
     /* Inicio en celular: título y logo más chicos, una tarjeta por fila */
     .portada-logo {
@@ -3521,61 +2627,37 @@ a.aviso-mini:hover {
         height: 220px;
     }
 
-    .portada-titulo {
-        font-size: 64px;
-    }
+    .portada-titulo { font-size: 64px; }
 
     .portada-titulo .chica {
         font-size: 38px;
         margin-top: 20px;
     }
 
-    .tarjetas-color {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .tarjetas-color { grid-template-columns: minmax(0, 1fr); }
 
-    .franja-titulo {
-        font-size: 30px;
-    }
+    .franja-titulo { font-size: 30px; }
 
     /* Deportes y detalle en celular */
-    .titulo-pagina {
-        font-size: 52px;
-    }
+    .titulo-pagina { font-size: 52px; }
 
-    .cuadricula-deportes {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .cuadricula-deportes { grid-template-columns: minmax(0, 1fr); }
 
-    .detalle-foto {
-        height: 220px;
-    }
+    .detalle-foto { height: 220px; }
 
     /* Test en celular: título más chico y una opción por fila */
-    .titulo-pagina.grande {
-        font-size: 52px;
-    }
+    .titulo-pagina.grande { font-size: 52px; }
 
-    .encuesta-franja {
-        padding: 24px 0;
-    }
+    .encuesta-franja { padding: 24px 0; }
 
-    .encuesta {
-        padding: 0 16px;
-    }
+    .encuesta { padding: 0 16px; }
 
-    .pregunta {
-        padding: 16px;
-    }
+    .pregunta { padding: 16px; }
 
-    .overlay-titulo {
-        font-size: 40px;
-    }
+    .overlay-titulo { font-size: 40px; }
 
     /* Tarjetas de resultado: 2 por renglón, todas del mismo tamaño */
-    .resultados-lista {
-        gap: 14px;
-    }
+    .resultados-lista { gap: 14px; }
 
     .resultado {
         width: 158px;
@@ -3583,22 +2665,14 @@ a.aviso-mini:hover {
     }
 
     /* Todo más chico para que quepa en la tarjeta de celular */
-    .cara-atras::before {
-        clip-path: circle(75px at 80% 20%);
-    }
+    .cara-atras::before { clip-path: circle(75px at 80% 20%); }
 
     .resultado-zoom:hover .cara-atras::before,
-    .resultado-zoom:focus-within .cara-atras::before {
-        clip-path: circle(150px at 80% -20%);
-    }
+    .resultado-zoom:focus-within .cara-atras::before { clip-path: circle(150px at 80% -20%); }
 
-    .cara-marca {
-        font-size: 64px;
-    }
+    .cara-marca { font-size: 64px; }
 
-    .cara-foto-caja {
-        height: 106px;
-    }
+    .cara-foto-caja { height: 106px; }
 
     .cara-foto {
         width: 128px;
@@ -3611,9 +2685,7 @@ a.aviso-mini:hover {
     }
 
     .resultado-zoom:hover .cara-cuerpo,
-    .resultado-zoom:focus-within .cara-cuerpo {
-        height: 184px;
-    }
+    .resultado-zoom:focus-within .cara-cuerpo { height: 184px; }
 
     .cara-nombre {
         margin-top: 8px;
@@ -3621,9 +2693,7 @@ a.aviso-mini:hover {
     }
 
     .cara-categoria,
-    .cara-texto {
-        margin-bottom: 6px;
-    }
+    .cara-texto { margin-bottom: 6px; }
 
     .cara-texto {
         font-size: 12px;
@@ -3637,20 +2707,14 @@ a.aviso-mini:hover {
     }
 
     /* Inscripción en celular: un campo por fila */
-    .titulo-pagina.mediano {
-        font-size: 44px;
-    }
+    .titulo-pagina.mediano { font-size: 44px; }
 
     .fila-campos {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
     }
 
-    .tarjeta-formulario {
-        padding: 22px;
-    }
+    .tarjeta-formulario { padding: 22px; }
 
-    .marca-nombre {
-        font-size: 28px;
-    }
+    .marca-nombre { font-size: 28px; }
 }

@@ -5,14 +5,6 @@
 
 {% block contenido %}
 
-{% if con_entrada %}
-    <!-- Animación de entrada: solo cuando llegamos con el botón "Entrar" de la bienvenida -->
-    {% include "_entrada.html" %}
-{% endif %}
-
-<!-- Con la clase "con-entrada", la portada y la parte de abajo entran deslizándose -->
-<div {% if con_entrada %}class="con-entrada"{% endif %}>
-
 <!-- ===== Franja de arriba: logo, título y foto ===== -->
 <section class="portada">
     <div class="contenedor portada-columnas">
@@ -20,8 +12,7 @@
         <!-- Columna 1: logo grande en círculo -->
         <img class="portada-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo de Ollinkan">
 
-        <!-- Columna 2: título y frase.
-             data-texto es la clave de cada texto en static/js/idiomas.js (botón de idioma) -->
+        <!-- Columna 2: título y frase (data-texto = clave en idiomas.js) -->
         <div>
             <h1 class="portada-titulo">
                 <span class="linea" data-texto="tituloMuevete">Muévete</span>
@@ -59,8 +50,7 @@
 
     <!-- Columna izquierda -->
     <div>
-        <!-- Las 6 tarjetas de color (vienen de app.py).
-             Sus claves de idioma son t.clave + "Titulo" y t.clave + "Frase" -->
+        <!-- Las 6 tarjetas de color (de app.py) -->
         <div class="tarjetas-color">
             {% for t in tarjetas %}
                 <a class="tarjeta-color" href="{{ url_for(t.enlace) }}" style="background-color: {{ t.color }};">
@@ -75,8 +65,7 @@
 
         <!-- Franja para invitar a encontrar un deporte -->
         <div class="franja-paso">
-            <!-- El título va en 3 partes para que el idioma cambie cada una
-                 sin borrar el salto de línea ni la parte rosa -->
+            <!-- El título va en 3 partes para traducir cada una sin perder el salto ni lo rosa -->
             <h2 class="franja-titulo">
                 <span data-texto="pasoLinea1">Grandes logros también</span><br>
                 <span data-texto="pasoLinea2">empiezan con</span> <span class="rosa" data-texto="pasoRosa">un solo paso</span>
@@ -88,8 +77,7 @@
     <!-- Columna derecha -->
     <aside class="inicio-lateral">
 
-        <!-- Tarjeta de avisos: los 3 más recientes de la base de datos.
-             Si todavía no hay ninguno, la tarjeta no se muestra. -->
+        <!-- Avisos: los 3 más recientes (si no hay, no se muestra) -->
         {% if avisos %}
         <div class="card">
             <div class="lateral-encabezado">
@@ -98,9 +86,7 @@
             </div>
 
             {% for a in avisos %}
-                <!-- El color de la etiqueta sale de TIPOS_ANUNCIO (app.py) según el tipo.
-                     La clave de idioma del tipo es "tipo" + su clase, por ejemplo "tipoHorario".
-                     El título lo escribe el coach, por eso no se traduce. -->
+                <!-- Color según TIPOS_ANUNCIO; el título lo escribe el coach y no se traduce -->
                 {% set clase_tipo = TIPOS_ANUNCIO.get(a.tipo, TIPOS_ANUNCIO['Aviso']).clase %}
                 <a class="aviso-mini" href="{{ url_for('aviso_detalle', id_anuncio=a.id) }}">
                     <span class="etiqueta {{ clase_tipo }}" data-texto="tipo{{ clase_tipo|capitalize }}">{{ a.tipo }}</span>
@@ -132,7 +118,5 @@
         </div>
 
     </aside>
-</div>
-
 </div>
 {% endblock %}

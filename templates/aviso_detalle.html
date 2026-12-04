@@ -1,7 +1,4 @@
-{# Un solo aviso. Aquí llega el coach después de publicar uno:
-   primero sale la animación de éxito (palomita y pantalla de color)
-   y luego se ve el aviso tal como lo ve la gente.
-   La animación es solo CSS (ver "Aviso publicado" en estilos.css). #}
+{# Un aviso. Después de publicar, el coach llega aquí con la animación de éxito (solo CSS) #}
 {% extends "base.html" %}
 
 {% block titulo %}Ollinkan - {{ anuncio.titulo }}{% endblock %}
@@ -9,10 +6,7 @@
 {% block contenido %}
 
 {% if recien_publicado %}
-    <!-- ===== Animación de éxito (solo la primera vez, justo después de publicar) =====
-         1. un círculo verde crece desde el centro y llena la pantalla
-         2. se dibuja la palomita
-         3. aparece el texto y todo se desvanece -->
+    <!-- ===== Animación de éxito (solo justo después de publicar): círculo verde, palomita y texto ===== -->
     <div class="exito" role="status">
         <div class="exito-fondo"></div>
         <div class="exito-contenido">
