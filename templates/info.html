@@ -1,0 +1,208 @@
+{# Página de información: Mejora tu salud, Fortalece tu mente y Previene adicciones.
+   No tienen boceto (pedido del usuario); usan los colores de su tarjeta del Inicio.
+   El contenido viene de contenido.py en la variable "pagina".
+   Cada sección solo aparece si la página la tiene. #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - {{ pagina.titulo }}{% endblock %}
+
+{# Número de fuente que lleva a la lista del final: [1], [2]... #}
+{% macro cita(numero) %}<a class="cita" href="#fuente-{{ numero }}" aria-label="Ver fuente {{ numero }}">[{{ numero }}]</a>{% endmacro %}
+
+{# Un número con su signo de porcentaje: 52.7 -> "52.7 %" #}
+{% macro porcentaje(valor) %}{{ valor }} %{% endmacro %}
+
+{% block contenido %}
+
+<!-- ===== Franja de arriba, de lado a lado, con el color de la tarjeta ===== -->
+<section class="info-franja" style="--color-pagina: {{ pagina.color }};">
+    <div class="contenedor angosto info-franja-interior">
+        <p class="migas info-migas"><a href="{{ url_for('inicio') }}">Inicio</a> / {{ pagina.titulo }}</p>
+        <img class="info-franja-icono" src="{{ url_for('static', filename='img/iconos/' + pagina.icono) }}" alt="">
+        <h1 class="titulo-pagina">{{ pagina.titulo }}</h1>
+        <p class="info-intro">{{ pagina.intro }}</p>
+    </div>
+</section>
+
+<div class="contenedor angosto info-pagina" style="--color-pagina: {{ pagina.color }};">
+
+    <!-- ===== Números grandes ===== -->
+    {% if pagina.cifras %}
+        <section class="info-cifras" aria-label="Datos principales">
+            {% for c in pagina.cifras %}
+                <div class="card info-cifra">
+                    <p class="info-cifra-numero">{{ c.numero }}</p>
+                    <p class="info-cifra-texto">{{ c.texto }} {{ cita(c.fuente) }}</p>
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <!-- ===== Infografía: pasos numerados con flechas ===== -->
+    {% if pagina.pasos %}
+        <section class="info-seccion">
+            <h2 class="info-subtitulo">{{ pagina.pasos.titulo }}</h2>
+            <p class="muted">{{ pagina.pasos.descripcion }} {{ cita(pagina.pasos.fuente) }}</p>
+            <ol class="info-pasos">
+                {% for p in pagina.pasos.lista %}
+                    <li class="card info-paso">
+                        <span class="info-paso-numero" aria-hidden="true">{{ loop.index }}</span>
+                        <h3 class="info-paso-titulo">{{ p.titulo }}</h3>
+                        <p class="info-paso-texto">{{ p.texto }}</p>
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endif %}
+
+    <!-- ===== Tabla de dos años, con barras (ej. 2016 contra 2025) ===== -->
+    {% if pagina.comparacion %}
+        {% set t = pagina.comparacion %}
+        <section class="card info-seccion info-tabla-tarjeta">
+            <h2 class="info-subtitulo">{{ t.titulo }}</h2>
+            <p class="muted">{{ t.descripcion }} {{ cita(t.fuente) }}</p>
+            <!-- Leyenda: qué color es cada año -->
+            <p class="info-leyenda">
+                <span class="info-leyenda-a">{{ t.columna_a }}</span>
+                <span class="info-leyenda-b">{{ t.columna_b }}</span>
+            </p>
+            <!-- Es una tabla de verdad (con encabezados), así un lector de pantalla
+                 la lee bien. Las barras solo son el dibujo de cada número.
+                 El ancho de la barra es el valor entre la escala de la tabla, por 100. -->
+            <table class="info-tabla">
+                <caption class="oculto">{{ t.titulo }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Dato</th>
+                        <th scope="col">{{ t.columna_a }} y {{ t.columna_b }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in t.filas %}
+                        <tr>
+                            <th scope="row">{{ f.etiqueta }}</th>
+                            <td>
+                                <div class="info-barra-fila">
+                                    <span class="info-barra a"><span class="info-barra-relleno" style="width: {{ (f.a / t.escala * 100)|round(1) }}%;"></span></span>
+                                    <span class="info-barra-valor">{{ t.columna_a }}: {{ porcentaje(f.a) }}</span>
+                                </div>
+                                <div class="info-barra-fila">
+                                    <span class="info-barra b"><span class="info-barra-relleno" style="width: {{ (f.b / t.escala * 100)|round(1) }}%;"></span></span>
+                                    <span class="info-barra-valor fuerte">{{ t.columna_b }}: {{ porcentaje(f.b) }}</span>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="info-tabla-pie">{{ t.pie }}</p>
+        </section>
+    {% endif %}
+
+    <!-- ===== Tarjetas de beneficios ===== -->
+    {% if pagina.beneficios %}
+        <section class="info-seccion">
+            <h2 class="info-subtitulo">Beneficios</h2>
+            <div class="info-beneficios">
+                {% for b in pagina.beneficios %}
+                    <div class="card info-beneficio">
+                        <img class="info-beneficio-icono" src="{{ url_for('static', filename='img/iconos/palomita.svg') }}" alt="">
+                        <h3 class="info-beneficio-titulo">{{ b.titulo }}</h3>
+                        <p class="info-beneficio-texto">{{ b.texto }} {{ cita(b.fuente) }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- ===== Tabla con barras (un valor por fila) ===== -->
+    {% if pagina.barras %}
+        {% set t = pagina.barras %}
+        <section class="card info-seccion info-tabla-tarjeta">
+            <h2 class="info-subtitulo">{{ t.titulo }}</h2>
+            <p class="muted">{{ t.descripcion }} {{ cita(t.fuente) }}</p>
+            <table class="info-tabla">
+                <caption class="oculto">{{ t.titulo }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Grupo</th>
+                        <th scope="col">Porcentaje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in t.filas %}
+                        <tr>
+                            <th scope="row">{{ f.etiqueta }}</th>
+                            <td>
+                                <div class="info-barra-fila">
+                                    <span class="info-barra b"><span class="info-barra-relleno" style="width: {{ (f.valor / t.escala * 100)|round(1) }}%;"></span></span>
+                                    <span class="info-barra-valor fuerte">{{ porcentaje(f.valor) }}</span>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="info-tabla-pie">{{ t.pie }}</p>
+        </section>
+    {% endif %}
+
+    <!-- ===== Recomendaciones ===== -->
+    {% if pagina.recomendaciones %}
+        <section class="card info-seccion">
+            <h2 class="info-subtitulo">{{ pagina.recomendaciones.titulo }}</h2>
+            <ul class="lista-palomitas">
+                {% for r in pagina.recomendaciones.lista %}
+                    <li>
+                        <img src="{{ url_for('static', filename='img/iconos/palomita.svg') }}" alt="">
+                        <span>{{ r.texto }} {{ cita(r.fuente) }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <!-- ===== Nota importante ===== -->
+    {% if pagina.nota %}
+        <p class="info-nota" role="note">
+            <strong>Importante:</strong> {{ pagina.nota }}
+            {% if pagina.nota_fuente %}{{ cita(pagina.nota_fuente) }}{% endif %}
+        </p>
+    {% endif %}
+
+    <!-- ===== Teléfono de ayuda ===== -->
+    {% if pagina.ayuda %}
+        <section class="card info-ayuda">
+            <div>
+                <h2 class="info-subtitulo">{{ pagina.ayuda.titulo }}</h2>
+                <p class="muted">{{ pagina.ayuda.texto }}</p>
+                <p class="info-ayuda-fuente muted">
+                    Fuente: <a href="{{ pagina.ayuda.url }}" target="_blank" rel="noopener">{{ pagina.ayuda.fuente }}</a>
+                </p>
+            </div>
+            <!-- tel: abre el teléfono en el celular -->
+            <a class="btn info-ayuda-boton" href="tel:{{ pagina.ayuda.telefono|replace(' ', '') }}">Línea de la Vida: {{ pagina.ayuda.telefono }}</a>
+        </section>
+    {% endif %}
+
+    <!-- ===== Botones ===== -->
+    <div class="info-acciones">
+        <a class="btn" href="{{ url_for('deportes') }}">Elige tu deporte</a>
+        <a class="enlace-fuerte chico" href="{{ url_for('tu_deporte') }}">¿No sabes cuál? Haz el test →</a>
+    </div>
+
+    <!-- ===== Fuentes ===== -->
+    <section class="info-fuentes">
+        <h2 class="info-subtitulo chico">Fuentes</h2>
+        <ol>
+            {% for f in pagina.fuentes %}
+                <li id="fuente-{{ loop.index }}">
+                    {{ f.cita }}
+                    <a href="{{ f.url }}" target="_blank" rel="noopener">Ver fuente</a>
+                </li>
+            {% endfor %}
+        </ol>
+    </section>
+
+</div>
+{% endblock %}

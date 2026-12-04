@@ -1,0 +1,17 @@
+# Entorno virtual: cada computadora crea el suyo (python -m venv venv)
+venv/
+
+# Archivos que Python genera solo
+__pycache__/
+
+# Base de datos: tiene datos personales de las inscripciones. NUNCA se sube.
+instance/
+*.db
+*.db.bak
+
+# Capturas viejas del panel: muestran nombres y teléfonos de personas inscritas
+reporte_capturas/
+
+# Configuración de las herramientas del editor (no es parte del proyecto)
+.claude/
+.impeccable/

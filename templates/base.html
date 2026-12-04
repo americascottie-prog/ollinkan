@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Cada página puede cambiar su título con el bloque "titulo" -->
+    <title>{% block titulo %}Ollinkan{% endblock %}</title>
+
+    <!-- Tipografías de Google Fonts: Barlow (texto) y Barlow Condensed (títulos) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;900&family=Barlow+Condensed:ital,wght@1,800&display=swap">
+
+    <!-- url_for busca el archivo dentro de la carpeta static -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+
+    <!-- ===== Barra superior ===== -->
+    <!-- Una página puede quitar la barra escribiendo {% raw %}{% block barra %}{% endblock %}{% endraw %} vacío -->
+    {% block barra %}
+    <header class="barra">
+        <!-- Logo y nombre: llevan a la página de inicio -->
+        <a class="marca" href="{{ url_for('inicio') }}">
+            <!-- logo-icono.png es solo la flor del logo, recortada para verse bien en tamaño pequeño -->
+            <img class="logo" src="{{ url_for('static', filename='img/logo-icono.png') }}" alt="Logo de Ollinkan">
+            <span class="disp marca-nombre">Ollinkan</span>
+        </a>
+
+        <!-- Menú: request.endpoint dice en qué ruta estamos, así marcamos la página actual -->
+        <nav class="menu">
+            <!-- data-texto es la clave de cada texto en static/js/idiomas.js -->
+            <a href="{{ url_for('inicio') }}" class="menu-enlace {% if request.endpoint == 'inicio' %}actual{% endif %}" data-texto="inicio">Inicio</a>
+            <!-- "Deportes" también se marca en el detalle y en los requisitos de cada deporte -->
+            <a href="{{ url_for('deportes') }}" class="menu-enlace {% if request.endpoint in ['deportes', 'detalle_deporte', 'requisitos_deporte'] %}actual{% endif %}" data-texto="deportes">Deportes</a>
+            <a href="{{ url_for('tu_deporte') }}" class="menu-enlace {% if request.endpoint == 'tu_deporte' %}actual{% endif %}" data-texto="tuDeporte">Tu deporte</a>
+            <a href="{{ url_for('avisos') }}" class="menu-enlace {% if request.endpoint == 'avisos' %}actual{% endif %}" data-texto="avisos">Avisos</a>
+            <!-- En la página de inscripción (y su confirmación) el botón lleva un aro blanco -->
+            <a href="{{ url_for('inscripcion') }}" class="btn {% if request.endpoint in ['inscripcion', 'inscripcion_lista'] %}actual{% endif %}" data-texto="inscribete">Inscríbete</a>
+
+            <!-- Botón de idioma: cambia el menú, el pie y el Inicio (static/js/idiomas.js).
+                 data-idioma le dice a JavaScript qué opción se eligió;
+                 aria-pressed indica cuál está activa. El HTML empieza en español
+                 y JavaScript aplica el idioma guardado al cargar la página. -->
+            <div class="idioma" role="group" aria-label="Idioma">
+                <button type="button" class="idioma-opcion actual" data-idioma="es" aria-pressed="true">ES</button>
+                <button type="button" class="idioma-opcion" data-idioma="en" aria-pressed="false">EN</button>
+            </div>
+        </nav>
+    </header>
+    {% endblock %}
+
+    <!-- ===== Contenido de cada página ===== -->
+    <main class="contenido">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <!-- ===== Pie de página en tres partes ===== -->
+    <!-- Una página puede quitar el pie escribiendo {% raw %}{% block pie %}{% endblock %}{% endraw %} vacío -->
+    {% block pie %}
+    <footer class="pie">
+        <div class="pie-izquierda">
+            <p class="disp pie-nombre">Ollinkan</p>
+            <p class="muted">Deportivo Tepalcates · Tepalcates, Chimalhuacán, Edo. Méx.</p>
+        </div>
+
+        <!-- El lema solo sale en Inicio; en las demás páginas va el horario.
+             data-texto: claves del botón de idioma (static/js/idiomas.js) -->
+        {% if request.endpoint == 'inicio' %}
+            <p class="disp pie-centro" data-texto="pieLema">Juntos por una comunidad más fuerte</p>
+        {% else %}
+            <p class="pie-horario" data-texto="pieHorario">Abierto de lunes a viernes y sábados</p>
+        {% endif %}
+
+        <a class="pie-admin" href="{{ url_for('admin_login') }}" data-texto="pieAdmin">Acceso administrador</a>
+    </footer>
+    {% endblock %}
+
+    <!-- Botón de idioma del menú: se carga en todas las páginas -->
+    <script src="{{ url_for('static', filename='js/idiomas.js') }}"></script>
+
+    <!-- Las páginas que usan JavaScript lo agregan en este bloque (ej. avisos y panel) -->
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

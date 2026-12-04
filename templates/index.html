@@ -1,0 +1,138 @@
+{# Página de inicio: copia de bocetos/1 · Inicio #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Inicio{% endblock %}
+
+{% block contenido %}
+
+{% if con_entrada %}
+    <!-- Animación de entrada: solo cuando llegamos con el botón "Entrar" de la bienvenida -->
+    {% include "_entrada.html" %}
+{% endif %}
+
+<!-- Con la clase "con-entrada", la portada y la parte de abajo entran deslizándose -->
+<div {% if con_entrada %}class="con-entrada"{% endif %}>
+
+<!-- ===== Franja de arriba: logo, título y foto ===== -->
+<section class="portada">
+    <div class="contenedor portada-columnas">
+
+        <!-- Columna 1: logo grande en círculo -->
+        <img class="portada-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo de Ollinkan">
+
+        <!-- Columna 2: título y frase.
+             data-texto es la clave de cada texto en static/js/idiomas.js (botón de idioma) -->
+        <div>
+            <h1 class="portada-titulo">
+                <span class="linea" data-texto="tituloMuevete">Muévete</span>
+                <span class="linea rosa" data-texto="tituloHoy">Hoy,</span>
+                <span class="linea chica" data-texto="tituloPorUnMejor">Por un mejor</span>
+                <span class="linea cian" data-texto="tituloManana">Mañana</span>
+            </h1>
+            <p class="portada-frase" data-texto="portadaFrase">El deporte también es una forma de prevenir.</p>
+            <a class="enlace-fuerte" href="{{ url_for('deportes') }}" data-texto="portadaEnlace">Conoce nuestras actividades deportivas →</a>
+        </div>
+
+        <!-- Columna 3: foto del deportivo con el recuadro de palabras -->
+        <div class="portada-foto">
+            {% if existe_imagen('banner.jpg') %}
+                <img src="{{ url_for('static', filename='img/banner.jpg') }}" alt="Deportivo Tepalcates">
+            {% else %}
+                <!-- Si todavía no hay foto, mostramos un recuadro rayado -->
+                <div class="relleno" data-texto="portadaFoto">Foto: alberca o cancha del Deportivo Tepalcates</div>
+            {% endif %}
+
+            <!-- "Tepalcates" es un nombre: no se traduce -->
+            <div class="portada-palabras disp">
+                <span data-texto="palabraDisciplina">Disciplina</span>
+                <span data-texto="palabraSalud">Salud</span>
+                <span data-texto="palabraComunidad">Comunidad</span>
+                <span class="cian">Tepalcates</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ===== Parte de abajo: tarjetas a la izquierda, avisos y eventos a la derecha ===== -->
+<div class="contenedor inicio-columnas">
+
+    <!-- Columna izquierda -->
+    <div>
+        <!-- Las 6 tarjetas de color (vienen de app.py).
+             Sus claves de idioma son t.clave + "Titulo" y t.clave + "Frase" -->
+        <div class="tarjetas-color">
+            {% for t in tarjetas %}
+                <a class="tarjeta-color" href="{{ url_for(t.enlace) }}" style="background-color: {{ t.color }};">
+                    <img class="tarjeta-icono" src="{{ url_for('static', filename='img/iconos/' + t.icono) }}" alt="">
+                    <h3 class="tarjeta-titulo" data-texto="{{ t.clave }}Titulo">{{ t.titulo }}</h3>
+                    <p class="tarjeta-frase" data-texto="{{ t.clave }}Frase">{{ t.frase }}</p>
+                    <!-- Círculo blanco con flecha -->
+                    <span class="tarjeta-flecha">→</span>
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- Franja para invitar a encontrar un deporte -->
+        <div class="franja-paso">
+            <!-- El título va en 3 partes para que el idioma cambie cada una
+                 sin borrar el salto de línea ni la parte rosa -->
+            <h2 class="franja-titulo">
+                <span data-texto="pasoLinea1">Grandes logros también</span><br>
+                <span data-texto="pasoLinea2">empiezan con</span> <span class="rosa" data-texto="pasoRosa">un solo paso</span>
+            </h2>
+            <a class="btn" href="{{ url_for('tu_deporte') }}" data-texto="encuentraDeporte">Encuentra tu deporte</a>
+        </div>
+    </div>
+
+    <!-- Columna derecha -->
+    <aside class="inicio-lateral">
+
+        <!-- Tarjeta de avisos: los 3 más recientes de la base de datos.
+             Si todavía no hay ninguno, la tarjeta no se muestra. -->
+        {% if avisos %}
+        <div class="card">
+            <div class="lateral-encabezado">
+                <h2 class="lateral-titulo" data-texto="avisos">Avisos</h2>
+                <a class="enlace-fuerte chico" href="{{ url_for('avisos') }}" data-texto="verTodos">Ver todos →</a>
+            </div>
+
+            {% for a in avisos %}
+                <!-- El color de la etiqueta sale de TIPOS_ANUNCIO (app.py) según el tipo.
+                     La clave de idioma del tipo es "tipo" + su clase, por ejemplo "tipoHorario".
+                     El título lo escribe el coach, por eso no se traduce. -->
+                {% set clase_tipo = TIPOS_ANUNCIO.get(a.tipo, TIPOS_ANUNCIO['Aviso']).clase %}
+                <a class="aviso-mini" href="{{ url_for('aviso_detalle', id_anuncio=a.id) }}">
+                    <span class="etiqueta {{ clase_tipo }}" data-texto="tipo{{ clase_tipo|capitalize }}">{{ a.tipo }}</span>
+                    <p class="aviso-mini-titulo">{{ a.titulo }}</p>
+                    <!-- data-fecha ("AAAA-MM-DD") le sirve a JavaScript para escribir la fecha en inglés -->
+                    <p class="aviso-mini-fecha muted" data-fecha="{{ a.fecha }}">{{ a.fecha|fecha_es }}</p>
+                </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Tarjeta de próximos eventos -->
+        <div class="card">
+            <h2 class="lateral-titulo" data-texto="eventosTitulo">Próximos eventos</h2>
+
+            {% for e in eventos %}
+                <div class="evento">
+                    <div class="evento-fecha" style="background-color: {{ e.color }};">
+                        <span class="evento-dia">{{ e.dia }}</span>
+                        <!-- Clave del mes: "mes" + el mes con mayúscula, por ejemplo "mesNov" -->
+                        <span class="evento-mes" data-texto="mes{{ e.mes|capitalize }}">{{ e.mes }}</span>
+                    </div>
+                    <div>
+                        <p class="evento-nombre" data-texto="{{ e.clave }}">{{ e.nombre }}</p>
+                        <p class="evento-lugar muted">Deportivo Tepalcates · {{ e.hora }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </aside>
+</div>
+
+</div>
+{% endblock %}

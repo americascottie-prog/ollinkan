@@ -1,0 +1,86 @@
+{# Requisitos de un deporte: copia de bocetos/7 · Requisitos de Natación.
+   La misma plantilla sirve para los 11 deportes; los datos vienen de datos.py #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Requisitos de {{ deporte.nombre }}{% endblock %}
+
+{% block contenido %}
+<div class="contenedor angosto">
+
+    <!-- Migas: dónde estamos -->
+    <p class="migas">
+        <a href="{{ url_for('deportes') }}">Deportes</a> /
+        <a href="{{ url_for('detalle_deporte', slug=deporte.slug) }}">{{ deporte.nombre }}</a> /
+        Requisitos
+    </p>
+
+    <!-- Encabezado: título a la izquierda, foto a la derecha -->
+    <div class="requisitos-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Requisitos de <span class="rosa">{{ deporte.nombre }}</span></h1>
+            <p class="subtitulo-pagina">Lo que necesitas para inscribirte y lo que debes llevar a cada clase.</p>
+        </div>
+
+        {% if existe_imagen(deporte.imagen) %}
+            <img class="requisitos-foto" src="{{ url_for('static', filename='img/' + deporte.imagen) }}" alt="{{ deporte.nombre }}">
+        {% else %}
+            <div class="requisitos-foto relleno">Foto: {{ deporte.nombre }} en el Deportivo Tepalcates</div>
+        {% endif %}
+    </div>
+
+    <!-- Dos tarjetas lado a lado -->
+    <div class="requisitos-columnas">
+
+        <!-- Lo que se necesita para inscribirse -->
+        <section class="card requisitos-tarjeta">
+            <h2 class="detalle-subtitulo">Para inscribirte</h2>
+            <ul class="lista-palomitas">
+                <li>
+                    <img src="{{ url_for('static', filename='img/iconos/palomita.svg') }}" alt="">
+                    <span><strong>Credencial del deportivo.</strong> Sin credencial no hay renovación.</span>
+                </li>
+                <li>
+                    <img src="{{ url_for('static', filename='img/iconos/palomita.svg') }}" alt="">
+                    <span><strong>Formulario de inscripción</strong> llenado en línea.</span>
+                </li>
+                <li>
+                    <img src="{{ url_for('static', filename='img/iconos/palomita.svg') }}" alt="">
+                    <span><strong>Edad:</strong> {{ deporte.edades }}. Menores, con datos del padre, madre o tutor.</span>
+                </li>
+                <li>
+                    <img src="{{ url_for('static', filename='img/iconos/palomita.svg') }}" alt="">
+                    <span><strong>Costo de la clase:</strong> [POR CONFIRMAR].</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Objetos que hay que llevar -->
+        <section class="card requisitos-tarjeta">
+            <h2 class="detalle-subtitulo">Qué llevar a cada clase</h2>
+            <div class="cuadricula-objetos">
+                {% for objeto in deporte.que_llevar %}
+                    <div class="objeto">
+                        <img src="{{ url_for('static', filename='img/iconos/' + objeto.icono) }}" alt="">
+                        <span>{{ objeto.nombre }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Reglas y botón para inscribirse -->
+    <section class="card tarjeta-reglas">
+        <div>
+            <h2 class="detalle-subtitulo">Reglas</h2>
+            <ul class="lista-reglas">
+                {% for regla in deporte.reglas %}
+                    <li>{{ regla }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <a class="btn" href="{{ url_for('inscripcion', deporte=deporte.slug) }}">Inscribirme a {{ deporte.nombre }}</a>
+    </section>
+
+</div>
+{% endblock %}

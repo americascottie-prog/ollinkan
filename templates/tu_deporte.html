@@ -1,0 +1,153 @@
+{# Test "Encuentra tu deporte": basado en bocetos/6 · Encuentra tu deporte.
+   Diferencias pedidas por el usuario: 10 preguntas, la encuesta ocupa todo
+   el ancho y el resultado sale en tarjetas animadas (hasta 4). #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Encuentra tu deporte{% endblock %}
+
+{% block contenido %}
+<div class="contenedor angosto encuesta-encabezado">
+    <h1 class="titulo-pagina grande">Encuentra <span class="rosa">tu deporte</span></h1>
+    <p class="subtitulo-pagina">Responde {{ preguntas|length }} preguntas y te recomendamos las disciplinas del Deportivo Tepalcates que van más contigo.</p>
+</div>
+
+<!-- ===== Encuesta: franja de lado a lado (fuera del .contenedor) ===== -->
+<section class="encuesta-franja">
+    <!-- El formulario se envía a la misma ruta con POST; Flask calcula el resultado -->
+    <form class="encuesta" method="post" action="{{ url_for('tu_deporte') }}">
+        <!-- Código CSRF escondido: sin él, Flask-WTF rechaza el formulario -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {% if error %}
+            <p class="mensaje-error">{{ error }}</p>
+        {% endif %}
+
+        <div class="encuesta-preguntas">
+            {% for pregunta in preguntas %}
+                <!-- Pregunta {{ loop.index }} -->
+                <fieldset class="pregunta">
+                    <legend><span class="pregunta-numero">{{ loop.index }}</span> {{ pregunta.texto }}</legend>
+                    <div class="opciones">
+                        {% for opcion in pregunta.opciones %}
+                            <!-- Cada opción es un radio dentro de un label: al tocar el cuadro se marca el radio.
+                                 "checked" deja marcada la opción que la persona eligió antes de enviar.
+                                 Con "required" en la primera opción, el navegador pide contestar la pregunta. -->
+                            <label class="opcion">
+                                <input type="radio" name="{{ pregunta.clave }}" value="{{ opcion.valor }}"
+                                       {% if loop.first %}required{% endif %}
+                                       {% if respuestas[pregunta.clave] == opcion.valor %}checked{% endif %}>
+                                {{ opcion.texto }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endfor %}
+        </div>
+
+        <div class="encuesta-acciones">
+            <button class="btn" type="submit">Ver mi deporte</button>
+            <a class="resultado-todas" href="{{ url_for('deportes') }}">O mira todas las disciplinas</a>
+        </div>
+    </form>
+</section>
+
+<!-- ===== Resultado: solo aparece cuando Flask ya calculó los deportes ===== -->
+{% if resultados %}
+<div class="overlay" id="overlay-resultados" role="dialog" aria-modal="true" aria-labelledby="overlay-titulo">
+
+    <!-- Botón X: lo cierra el JavaScript de abajo -->
+    <button class="overlay-cerrar" id="cerrar-overlay" type="button" aria-label="Cerrar resultados">&times;</button>
+
+    <!-- Contenido centrado; si no cabe en la pantalla, se puede bajar -->
+    <div class="overlay-contenido">
+
+    <h2 class="overlay-titulo" id="overlay-titulo">
+        {% if resultados|length == 1 %}Tu <span class="rosa">deporte</span>{% else %}Tus <span class="rosa">deportes</span>{% endif %}
+    </h2>
+
+    <!-- Lista de tarjetas.
+         --i es el número de la tarjeta (0, 1, 2...) y --total cuántas son:
+         el CSS los usa para que caigan y se volteen una por una. -->
+    <ul class="resultados-lista">
+        {% for d in resultados %}
+            <li class="resultado" style="--i: {{ loop.index0 }}; --total: {{ resultados|length }};">
+                <!-- Cada capa hace UNA sola animación, así no se pisan:
+                     caída -> flotar -> crecer con el mouse -> voltear -->
+                <div class="resultado-caida">
+                    <div class="resultado-flota">
+                        <div class="resultado-zoom">
+                            <div class="resultado-giro">
+
+                                <!-- Cara de enfrente: logo de Ollinkan -->
+                                <div class="cara cara-frente">
+                                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+                                </div>
+
+                                <!-- Cara de atrás: el deporte.
+                                     El color del círculo es un ala del logo y depende
+                                     del lugar de la tarjeta (ver estilos.css). -->
+                                <div class="cara cara-atras">
+
+                                    <!-- Nombre gigante y transparente de fondo -->
+                                    <span class="cara-marca" aria-hidden="true">{{ d.nombre }}</span>
+
+                                    <!-- Foto: al pasar el mouse sube hasta arriba -->
+                                    <div class="cara-foto-caja">
+                                        {% if existe_imagen(d.imagen) %}
+                                            <img class="cara-foto" src="{{ url_for('static', filename='img/' + d.imagen) }}" alt="{{ d.nombre }}">
+                                        {% else %}
+                                            <div class="cara-foto relleno">Foto: {{ d.nombre }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Información: al pasar el mouse crece y aparece poco a poco -->
+                                    <div class="cara-cuerpo">
+                                        <h3 class="cara-nombre">{{ d.nombre }}</h3>
+                                        <p class="cara-categoria"><span class="etiqueta">{{ d.categoria }}</span></p>
+                                        <p class="cara-texto">{{ d.descripcion }}</p>
+                                        <!-- entrada=tarjeta le avisa a la página del deporte que haga su animación de entrada -->
+                                        <a class="btn cara-boton" href="{{ url_for('detalle_deporte', slug=d.slug, entrada='tarjeta') }}">Conocer más</a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Repetir: vuelve a cargar la página sin respuestas -->
+    <a class="btn overlay-repetir" href="{{ url_for('tu_deporte') }}">Repetir encuesta</a>
+
+    </div>
+</div>
+
+<script>
+    // Cerrar el overlay de resultados con el botón X o con la tecla Esc.
+    // Las animaciones de las tarjetas están hechas solo con CSS.
+
+    var overlay = document.getElementById("overlay-resultados");
+    var botonCerrar = document.getElementById("cerrar-overlay");
+
+    // Esconde el overlay agregándole la clase "cerrado" (ver estilos.css)
+    function cerrarOverlay() {
+        overlay.classList.add("cerrado");
+    }
+
+    // Al hacer clic en la X
+    botonCerrar.addEventListener("click", cerrarOverlay);
+
+    // Al presionar una tecla: si es Esc, cerramos
+    document.addEventListener("keydown", function (evento) {
+        if (evento.key === "Escape") {
+            cerrarOverlay();
+        }
+    });
+
+    // Ponemos el foco en la X para poder cerrar también con el teclado
+    botonCerrar.focus();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+{# Detalle de un deporte: copia de bocetos/3 · Detalle de deporte.
+   La misma plantilla sirve para los 11 deportes; los datos vienen de datos.py #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - {{ deporte.nombre }}{% endblock %}
+
+{% block contenido %}
+
+{% if con_entrada %}
+    <!-- ===== Animación de entrada (solo si venimos de una tarjeta del test) =====
+         El color del punto depende de la categoría ("En equipo" -> cat-en-equipo...) -->
+    {% set color_entrada = "cat-" + deporte.categoria|lower|replace(' ', '-') %}
+    {% include "_entrada.html" %}
+{% endif %}
+
+<!-- Con la clase "con-entrada", cada bloque de la página entra deslizándose -->
+<div class="contenedor angosto {% if con_entrada %}con-entrada{% endif %}">
+
+    <!-- Migas: dónde estamos -->
+    <p class="migas">
+        <a href="{{ url_for('deportes') }}">Deportes</a> / {{ deporte.nombre }}
+    </p>
+
+    <!-- Foto grande -->
+    {% if existe_imagen(deporte.imagen) %}
+        <img class="detalle-foto" src="{{ url_for('static', filename='img/' + deporte.imagen) }}" alt="{{ deporte.nombre }}">
+    {% else %}
+        <div class="detalle-foto relleno">Foto grande: {{ deporte.nombre }} en el Deportivo Tepalcates</div>
+    {% endif %}
+
+    <div class="detalle-columnas">
+
+        <!-- Columna izquierda: información -->
+        <div>
+            <div class="detalle-encabezado">
+                <h1 class="titulo-pagina">{{ deporte.nombre }}</h1>
+                <span class="etiqueta">{{ deporte.categoria }}</span>
+            </div>
+            <p class="detalle-descripcion">{{ deporte.descripcion_larga }}</p>
+
+            <!-- Tabla de horarios y datos -->
+            <section class="card detalle-tarjeta">
+                <h2 class="detalle-subtitulo">Horarios y datos</h2>
+                <table class="tabla-datos">
+                    <tr><th>Días</th><td>{{ deporte.dias }}</td></tr>
+                    <tr><th>Horario</th><td>{{ deporte.horario }}</td></tr>
+                    <tr><th>Edades</th><td>{{ deporte.edades }}</td></tr>
+                    <tr><th>Entrenador</th><td>{{ deporte.entrenador }}</td></tr>
+                    <tr><th>Lugar</th><td>{{ deporte.lugar }}</td></tr>
+                </table>
+            </section>
+
+            <!-- Lista de beneficios -->
+            <section class="card detalle-tarjeta">
+                <h2 class="detalle-subtitulo">Beneficios</h2>
+                <ul class="lista-beneficios">
+                    {% for b in deporte.beneficios %}
+                        <li>{{ b }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+
+        <!-- Columna derecha: inscripción -->
+        <aside class="card tarjeta-inscribirte">
+            <h2 class="detalle-subtitulo">Para inscribirte</h2>
+            <a class="enlace-fuerte chico" href="{{ url_for('requisitos_deporte', slug=deporte.slug) }}">Ver requisitos de {{ deporte.nombre }} →</a>
+            <!-- El slug viaja en la dirección para que el formulario ya tenga el deporte elegido -->
+            <a class="btn btn-ancho" href="{{ url_for('inscripcion', deporte=deporte.slug) }}">Inscribirme a {{ deporte.nombre }}</a>
+        </aside>
+
+    </div>
+
+</div>
+{% endblock %}

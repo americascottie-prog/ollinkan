@@ -1,0 +1,18 @@
+{# Tarjeta de un aviso, como en bocetos/5 · Avisos.
+   Se incluye con la variable "a" (un anuncio de la base de datos):
+       {% set a = anuncio %}{% include "_aviso_tarjeta.html" %}
+   El color y el icono salen de TIPOS_ANUNCIO (app.py) según el tipo.
+   Jinja escapa el texto solo: si alguien escribe <script> en el título,
+   se ve como texto y no se ejecuta. Por eso aquí NO usamos |safe. #}
+{% set estilo = TIPOS_ANUNCIO.get(a.tipo, TIPOS_ANUNCIO["Aviso"]) %}
+<article class="card aviso" data-tipo="{{ a.tipo }}">
+    <span class="aviso-icono {{ estilo.clase }}">
+        <img src="{{ url_for('static', filename='img/iconos/' + estilo.icono) }}" alt="">
+    </span>
+    <div class="aviso-cuerpo">
+        <span class="etiqueta {{ estilo.clase }}">{{ a.tipo }}</span>
+        <h2 class="aviso-titulo">{{ a.titulo }}</h2>
+        <p class="aviso-mensaje">{{ a.mensaje }}</p>
+        <p class="aviso-fecha">Publicado: <time datetime="{{ a.fecha }}">{{ a.fecha|fecha_es }}</time></p>
+    </div>
+</article>

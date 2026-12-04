@@ -1,0 +1,328 @@
+# Pruebas automáticas de Ollinkan.
+#
+# Se usa unittest, que ya viene con Python (no hay que instalar nada).
+# Para correrlas, desde la carpeta del proyecto:
+#
+#     python -m unittest -v
+#
+# Las pruebas NO tocan la base de datos real (instance/ollinkan.db):
+# cada prueba usa una base nueva y vacía en una carpeta temporal.
+
+import os
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+
+# Para poder importar app.py, que está en la carpeta de arriba
+CARPETA_PROYECTO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, CARPETA_PROYECTO)
+
+import database
+
+# Antes de importar la app, apuntamos la base a una carpeta temporal
+# (al importarse, app.py prepara la base de datos).
+CARPETA_TEMPORAL = tempfile.mkdtemp(prefix="ollinkan_pruebas_")
+database.CARPETA = CARPETA_TEMPORAL
+database.RUTA_BD = os.path.join(CARPETA_TEMPORAL, "inicio.db")
+
+import app as aplicacion
+import vuelo
+from datos import DEPORTES, PREGUNTAS
+
+app = aplicacion.app
+
+# Datos de un anuncio que sí es válido (las pruebas cambian un campo a la vez)
+ANUNCIO_VALIDO = {
+    "titulo": "Cambio en el horario de fútbol",
+    "mensaje": "El sábado la clase de fútbol se adelanta una hora.",
+    "tipo": "Cambio de horario",
+    "fecha": "2026-09-18",
+}
+
+
+def tearDownModule():
+    """Al terminar todas las pruebas, borramos la carpeta temporal."""
+    shutil.rmtree(CARPETA_TEMPORAL, ignore_errors=True)
+
+
+class PruebaBase(unittest.TestCase):
+    """Lo que comparten todas las pruebas: una base de datos nueva y un 'navegador' de prueba."""
+
+    def setUp(self):
+        # Una base nueva para cada prueba: así una prueba no afecta a otra
+        self.ruta_bd = os.path.join(CARPETA_TEMPORAL, "prueba_%s.db" % self.id().split(".")[-1])
+        if os.path.exists(self.ruta_bd):
+            os.remove(self.ruta_bd)
+        database.RUTA_BD = self.ruta_bd
+        aplicacion.preparar_base_de_datos()   # crea las tablas y el administrador
+        # test_client() es un navegador falso que hace peticiones a la app
+        self.cliente = app.test_client()
+
+    def token(self, url):
+        """Abre una página y regresa el código CSRF de su formulario."""
+        html = self.cliente.get(url).get_data(as_text=True)
+        encontrado = re.search(r'name="csrf_token" value="([^"]+)"', html)
+        self.assertIsNotNone(encontrado, "La página %s no tiene código CSRF" % url)
+        return encontrado.group(1)
+
+    def iniciar_sesion(self):
+        """Entra al panel con el usuario de desarrollo."""
+        respuesta = self.cliente.post("/admin/login", data={
+            "csrf_token": self.token("/admin/login"),
+            "usuario": "coach",
+            "password": "tepalcates2026",
+        })
+        self.assertEqual(respuesta.status_code, 302)
+
+    def html(self, url):
+        return self.cliente.get(url).get_data(as_text=True)
+
+
+# ==========================================
+# 1. Páginas públicas
+# ==========================================
+
+class PruebasPaginas(PruebaBase):
+
+    def test_paginas_publicas_abren(self):
+        self.cliente.get("/bienvenida")   # para que "/" no mande a la bienvenida
+        for url in ["/", "/deportes", "/deportes/natacion", "/deportes/natacion/requisitos",
+                    "/tu-deporte", "/inscripcion", "/avisos", "/salud", "/salud-mental",
+                    "/prevencion", "/comunidad", "/tepalcates", "/admin/login"]:
+            with self.subTest(url=url):
+                self.assertEqual(self.cliente.get(url).status_code, 200)
+
+    def test_deportes_muestra_las_11_disciplinas(self):
+        html = self.html("/deportes")
+        self.assertEqual(html.count('class="tarjeta-deporte-nombre"'), 11)
+
+    def test_filtro_de_deportes(self):
+        html = self.html("/deportes?tipo=equipo")
+        self.assertEqual(html.count('class="tarjeta-deporte-nombre"'), 4)
+
+    def test_deporte_que_no_existe_da_404(self):
+        self.assertEqual(self.cliente.get("/deportes/patinaje").status_code, 404)
+
+
+# ==========================================
+# 2. Bienvenida
+# ==========================================
+
+class PruebasBienvenida(PruebaBase):
+
+    def test_primera_visita_manda_a_la_bienvenida(self):
+        respuesta = self.cliente.get("/")
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn("/bienvenida", respuesta.location)
+
+    def test_despues_de_la_bienvenida_abre_el_inicio(self):
+        self.cliente.get("/bienvenida")
+        self.assertEqual(self.cliente.get("/").status_code, 200)
+
+    def test_si_entra_por_otra_pagina_no_ve_la_bienvenida(self):
+        self.cliente.get("/avisos")
+        self.assertEqual(self.cliente.get("/").status_code, 200)
+
+    def test_ruta_de_la_mariposa(self):
+        datos = vuelo.ruta_al_azar()
+        self.assertTrue(datos["ruta"].startswith("M "))
+        self.assertGreater(datos["duracion"], 0)
+        self.assertEqual(len(datos["retrasos"]), 8)        # una por letra de OLLINKAN
+        self.assertEqual(datos["retrasos"], sorted(datos["retrasos"]))   # de izquierda a derecha
+
+
+# ==========================================
+# 3. Encuesta "Encuentra tu deporte"
+# ==========================================
+
+class PruebasEncuesta(PruebaBase):
+
+    def test_hay_al_menos_10_preguntas(self):
+        self.assertGreaterEqual(len(PREGUNTAS), 10)
+
+    def test_recomienda_maximo_4_deportes(self):
+        respuestas = {p["clave"]: p["opciones"][0]["valor"] for p in PREGUNTAS}
+        resultado = aplicacion.recomendar_deportes(respuestas)
+        self.assertGreater(len(resultado), 0)
+        self.assertLessEqual(len(resultado), aplicacion.MAX_RESULTADOS)
+        slugs = [d["slug"] for d in DEPORTES]
+        for deporte in resultado:
+            self.assertIn(deporte["slug"], slugs)
+
+    def test_encuesta_completa_muestra_resultados(self):
+        datos = {p["clave"]: p["opciones"][0]["valor"] for p in PREGUNTAS}
+        datos["csrf_token"] = self.token("/tu-deporte")
+        html = self.cliente.post("/tu-deporte", data=datos).get_data(as_text=True)
+        self.assertIn('class="resultado"', html)
+
+    def test_encuesta_incompleta_muestra_error(self):
+        datos = {"csrf_token": self.token("/tu-deporte"), PREGUNTAS[0]["clave"]: PREGUNTAS[0]["opciones"][0]["valor"]}
+        html = self.cliente.post("/tu-deporte", data=datos).get_data(as_text=True)
+        self.assertIn("Responde las", html)
+
+
+# ==========================================
+# 4. Inscripción
+# ==========================================
+
+class PruebasInscripcion(PruebaBase):
+
+    def datos_validos(self):
+        return {"csrf_token": self.token("/inscripcion"), "nombre": "Ana López", "edad": "20",
+                "telefono": "5512345678", "correo": "", "disciplina": "natacion",
+                "horario": "Sábados", "tutor": ""}
+
+    def test_inscripcion_valida_se_guarda(self):
+        respuesta = self.cliente.post("/inscripcion", data=self.datos_validos())
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn("/inscripcion/lista", respuesta.location)
+        self.assertEqual(len(database.obtener_inscripciones()), 1)
+
+    def test_campos_vacios_no_se_guardan(self):
+        datos = self.datos_validos()
+        datos["nombre"] = ""
+        datos["telefono"] = ""
+        html = self.cliente.post("/inscripcion", data=datos).get_data(as_text=True)
+        self.assertIn("Escribe tu nombre completo.", html)
+        self.assertEqual(len(database.obtener_inscripciones()), 0)
+
+    def test_telefono_y_edad_invalidos(self):
+        datos = self.datos_validos()
+        datos["telefono"] = "123"
+        datos["edad"] = "abc"
+        html = self.cliente.post("/inscripcion", data=datos).get_data(as_text=True)
+        self.assertIn("El teléfono debe tener 10 dígitos", html)
+        self.assertIn("La edad debe ser un número.", html)
+        self.assertEqual(len(database.obtener_inscripciones()), 0)
+
+    def test_menor_de_edad_necesita_tutor(self):
+        datos = self.datos_validos()
+        datos["edad"] = "12"
+        html = self.cliente.post("/inscripcion", data=datos).get_data(as_text=True)
+        self.assertIn("escribe el nombre de tu padre, madre o tutor", html)
+
+
+# ==========================================
+# 5. Seguridad: CSRF y acceso del administrador
+# ==========================================
+
+class PruebasSeguridad(PruebaBase):
+
+    def test_formulario_sin_codigo_csrf_se_rechaza(self):
+        respuesta = self.cliente.post("/admin/login", data={"usuario": "coach", "password": "tepalcates2026"})
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertIn("Formulario no válido", respuesta.get_data(as_text=True))
+
+    def test_contrasena_incorrecta(self):
+        html = self.cliente.post("/admin/login", data={
+            "csrf_token": self.token("/admin/login"), "usuario": "coach", "password": "otra",
+        }).get_data(as_text=True)
+        self.assertIn("Usuario o contraseña incorrectos.", html)
+
+    def test_sin_sesion_el_panel_manda_al_login(self):
+        for url in ["/admin", "/admin/anuncios", "/admin/anuncios/1/editar"]:
+            with self.subTest(url=url):
+                respuesta = self.cliente.get(url)
+                self.assertEqual(respuesta.status_code, 302)
+                self.assertIn("/admin/login", respuesta.location)
+
+    def test_sin_sesion_no_se_puede_crear_anuncio(self):
+        datos = dict(ANUNCIO_VALIDO, csrf_token=self.token("/admin/login"))
+        respuesta = self.cliente.post("/admin/anuncios/crear", data=datos)
+        self.assertIn("/admin/login", respuesta.location)
+        self.assertEqual(database.contar_anuncios(), 0)
+
+    def test_la_sesion_continua_entre_paginas(self):
+        self.iniciar_sesion()
+        self.assertEqual(self.cliente.get("/admin").status_code, 200)
+        self.assertEqual(self.cliente.get("/admin").status_code, 200)
+
+    def test_cerrar_sesion(self):
+        self.iniciar_sesion()
+        self.cliente.get("/admin/logout")
+        self.assertIn("/admin/login", self.cliente.get("/admin").location)
+
+
+# ==========================================
+# 6. Anuncios: CRUD (crear, leer, editar y eliminar)
+# ==========================================
+
+class PruebasAnuncios(PruebaBase):
+
+    def setUp(self):
+        super().setUp()
+        self.iniciar_sesion()
+        self.codigo = self.token("/admin")
+
+    def crear(self, **cambios):
+        datos = dict(ANUNCIO_VALIDO, csrf_token=self.codigo)
+        datos.update(cambios)
+        return self.cliente.post("/admin/anuncios/crear", data=datos)
+
+    def test_crear_anuncio(self):
+        respuesta = self.crear()
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn("/avisos/", respuesta.location)
+        self.assertEqual(database.contar_anuncios(), 1)
+
+    def test_leer_anuncio_con_fecha_en_espanol(self):
+        self.crear()
+        html = self.html("/avisos")
+        self.assertIn(ANUNCIO_VALIDO["titulo"], html)
+        self.assertIn("18 de septiembre de 2026", html)
+
+    def test_editar_anuncio(self):
+        self.crear()
+        id_anuncio = database.obtener_anuncios()[0]["id"]
+        datos = dict(ANUNCIO_VALIDO, csrf_token=self.codigo, titulo="Horario nuevo de fútbol")
+        self.cliente.post("/admin/anuncios/%d/editar" % id_anuncio, data=datos)
+        self.assertEqual(database.buscar_anuncio(id_anuncio)["titulo"], "Horario nuevo de fútbol")
+
+    def test_eliminar_anuncio(self):
+        self.crear()
+        id_anuncio = database.obtener_anuncios()[0]["id"]
+        self.cliente.post("/admin/anuncios/%d/eliminar" % id_anuncio, data={"csrf_token": self.codigo})
+        self.assertEqual(database.contar_anuncios(), 0)
+
+    def test_eliminar_por_get_no_esta_permitido(self):
+        self.crear()
+        id_anuncio = database.obtener_anuncios()[0]["id"]
+        self.assertEqual(self.cliente.get("/admin/anuncios/%d/eliminar" % id_anuncio).status_code, 405)
+        self.assertEqual(database.contar_anuncios(), 1)
+
+    def test_datos_invalidos_no_se_guardan(self):
+        casos = [
+            ({"titulo": "Ho"}, "El título debe tener entre 3 y 80 caracteres."),
+            ({"mensaje": "corto"}, "El mensaje debe tener entre 10 y 400 caracteres."),
+            ({"tipo": "Fiesta"}, "Elige uno de los tipos de la lista."),
+            ({"fecha": "2026-02-30"}, "Escribe una fecha válida."),
+        ]
+        for cambio, mensaje in casos:
+            with self.subTest(cambio=cambio):
+                respuesta = self.crear(**cambio)
+                self.assertEqual(respuesta.status_code, 400)
+                self.assertIn(mensaje, respuesta.get_data(as_text=True))
+        self.assertEqual(database.contar_anuncios(), 0)
+
+    def test_codigo_en_el_titulo_se_muestra_como_texto(self):
+        self.crear(titulo="<script>alert(1)</script>")
+        html = self.html("/avisos")
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
+        self.assertNotIn("<script>alert(1)", html)
+
+    def test_anuncio_que_no_existe_da_404(self):
+        self.assertEqual(self.cliente.get("/admin/anuncios/999/editar").status_code, 404)
+        self.assertEqual(self.cliente.get("/avisos/999").status_code, 404)
+
+    def test_paginas_de_10_avisos(self):
+        for numero in range(1, 13):
+            database.guardar_anuncio("Aviso %d" % numero, "Mensaje de prueba %d." % numero,
+                                     "Aviso", "2026-10-%02d" % numero)
+        self.assertEqual(self.html("/avisos").count('class="card aviso"'), 10)
+        self.assertEqual(self.html("/avisos?pagina=2").count('class="card aviso"'), 2)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

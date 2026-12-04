@@ -1,0 +1,27 @@
+{# Confirmación de inscripción: mismo estilo que el formulario #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Inscripción enviada{% endblock %}
+
+{% block contenido %}
+<div class="contenedor">
+    <div class="card tarjeta-formulario">
+
+        <h1 class="titulo-pagina mediano">¡Listo, <span class="rosa">te esperamos!</span></h1>
+        <p class="subtitulo-pagina chico">
+            Recibimos tu inscripción a <strong>{{ deporte.nombre }}</strong>.
+            Te esperamos en el Deportivo Tepalcates.
+        </p>
+
+        <p class="confirmacion-texto">
+            Antes de tu primera clase, revisa qué necesitas llevar y los documentos para completar tu inscripción.
+        </p>
+
+        <div class="confirmacion-acciones">
+            <a class="btn" href="{{ url_for('requisitos_deporte', slug=deporte.slug) }}">Ver requisitos de {{ deporte.nombre }} →</a>
+            <a class="enlace-fuerte chico" href="{{ url_for('inicio') }}">Volver al inicio</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

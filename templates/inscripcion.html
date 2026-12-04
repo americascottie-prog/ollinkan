@@ -1,0 +1,85 @@
+{# Formulario de inscripción: copia de bocetos/4 · Inscripción #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Inscríbete{% endblock %}
+
+{% block contenido %}
+<div class="contenedor">
+    <div class="card tarjeta-formulario">
+
+        <h1 class="titulo-pagina mediano">Inscríbete</h1>
+        <p class="subtitulo-pagina chico">Llena tus datos y te esperamos en el deportivo. Los campos con * son obligatorios.</p>
+
+        <!-- Errores que mandó Flask con flash() -->
+        {% with errores = get_flashed_messages(category_filter=["error"]) %}
+            {% if errores %}
+                <div class="alerta-error">
+                    <ul>
+                        {% for error in errores %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {# En cada campo, value="{{ datos.campo }}" vuelve a poner lo que ya se había escrito #}
+        <form method="post" action="{{ url_for('inscripcion') }}">
+            <!-- Código CSRF escondido: sin él, Flask-WTF rechaza el formulario -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="campo">
+                <label for="nombre">Nombre completo *</label>
+                <input id="nombre" name="nombre" type="text" maxlength="100" placeholder="Nombre y apellidos" value="{{ datos.nombre }}" required>
+            </div>
+
+            <!-- Edad y teléfono lado a lado -->
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="edad">Edad *</label>
+                    <input id="edad" name="edad" type="number" min="4" max="99" value="{{ datos.edad }}" required>
+                </div>
+                <div class="campo">
+                    <label for="telefono">Teléfono *</label>
+                    <input id="telefono" name="telefono" type="tel" maxlength="14" placeholder="10 dígitos" value="{{ datos.telefono }}" required>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label for="correo">Correo electrónico</label>
+                <input id="correo" name="correo" type="email" maxlength="100" placeholder="opcional" value="{{ datos.correo }}">
+            </div>
+
+            <!-- Disciplina y horario lado a lado -->
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="disciplina">Disciplina *</label>
+                    <select id="disciplina" name="disciplina" required>
+                        <option value="">Elige una</option>
+                        {% for d in deportes %}
+                            <option value="{{ d.slug }}" {% if datos.disciplina == d.slug %}selected{% endif %}>{{ d.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="horario">Horario preferido</label>
+                    <select id="horario" name="horario">
+                        {% for h in horarios %}
+                            <option value="{{ h }}" {% if datos.horario == h %}selected{% endif %}>{{ h }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label for="tutor">Nombre del padre, madre o tutor</label>
+                <input id="tutor" name="tutor" type="text" maxlength="100" value="{{ datos.tutor }}">
+                <p class="nota-campo muted">Solo si eres menor de 18 años.</p>
+            </div>
+
+            <button class="btn" type="submit">Enviar inscripción</button>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

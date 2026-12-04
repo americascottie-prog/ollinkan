@@ -1,0 +1,41 @@
+{# Acceso del administrador: copia de bocetos/8 · Acceso administrador #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Acceso administrador{% endblock %}
+
+{# Esta página no lleva barra superior ni pie: dejamos los bloques vacíos #}
+{% block barra %}{% endblock %}
+{% block pie %}{% endblock %}
+
+{% block contenido %}
+<div class="login-pantalla">
+    <div class="card login-tarjeta">
+
+        <img class="login-logo" src="{{ url_for('static', filename='img/logo-icono.png') }}" alt="Logo de Ollinkan">
+        <h1 class="login-titulo">Acceso<br>administrador</h1>
+        <p class="login-texto muted">Solo para el personal del Deportivo Tepalcates.</p>
+
+        <form method="post" action="{{ url_for('admin_login') }}">
+            <!-- Código CSRF escondido: sin él, Flask-WTF rechaza el formulario -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="campo">
+                <label for="usuario">Usuario</label>
+                <!-- autocapitalize="none": el celular no pone mayúscula a la primera letra -->
+                <input id="usuario" name="usuario" type="text" value="{{ usuario }}" autocomplete="username" autocapitalize="none" required>
+            </div>
+            <div class="campo">
+                <label for="password">Contraseña</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+
+            {% if error %}
+                <p class="alerta-login">{{ error }}</p>
+            {% endif %}
+
+            <button class="btn btn-ancho" type="submit">Entrar</button>
+        </form>
+
+        <a class="login-volver" href="{{ url_for('inicio') }}">← Volver al sitio</a>
+    </div>
+</div>
+{% endblock %}

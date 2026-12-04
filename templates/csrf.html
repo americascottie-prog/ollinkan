@@ -1,0 +1,14 @@
+{# Se muestra cuando un formulario llega sin su código CSRF (o con uno falso). #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Formulario no válido{% endblock %}
+
+{% block contenido %}
+<div class="contenedor">
+    <section class="card error-tarjeta">
+        <h1 class="titulo-pagina chico">Formulario no válido</h1>
+        <p class="muted">Por seguridad no pudimos recibir el formulario. Regresa a la página, recárgala y vuelve a intentarlo.</p>
+        <a class="btn" href="{{ url_for('inicio') }}">Ir al inicio</a>
+    </section>
+</div>
+{% endblock %}

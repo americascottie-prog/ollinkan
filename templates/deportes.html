@@ -1,0 +1,47 @@
+{# Lista de deportes: copia de bocetos/2 · Deportes #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Deportes{% endblock %}
+
+{% block contenido %}
+<div class="contenedor angosto">
+
+    <h1 class="titulo-pagina">Deportes</h1>
+    <p class="subtitulo-pagina">Las 11 disciplinas que se imparten en el Deportivo Tepalcates. Elige la tuya.</p>
+
+    <!-- Filtros: son enlaces normales; Flask lee ?tipo=... con request.args -->
+    <nav class="chips">
+        <a href="{{ url_for('deportes') }}" class="chip {% if tipo_actual == '' %}activo{% endif %}">Todos</a>
+        <a href="{{ url_for('deportes', tipo='combate') }}" class="chip {% if tipo_actual == 'combate' %}activo{% endif %}">Artes marciales y combate</a>
+        <a href="{{ url_for('deportes', tipo='equipo') }}" class="chip {% if tipo_actual == 'equipo' %}activo{% endif %}">En equipo</a>
+        <a href="{{ url_for('deportes', tipo='individual') }}" class="chip {% if tipo_actual == 'individual' %}activo{% endif %}">Individuales</a>
+    </nav>
+
+    <!-- Cuadrícula de tarjetas: una por deporte -->
+    <div class="cuadricula-deportes">
+        {% for d in deportes %}
+            <article class="card tarjeta-deporte">
+
+                <!-- Foto (o recuadro rayado si todavía no hay foto) -->
+                {% if existe_imagen(d.imagen) %}
+                    <img class="tarjeta-deporte-foto" src="{{ url_for('static', filename='img/' + d.imagen) }}" alt="{{ d.nombre }}">
+                {% else %}
+                    <div class="tarjeta-deporte-foto relleno">Foto: {{ d.nombre }}</div>
+                {% endif %}
+
+                <div class="tarjeta-deporte-cuerpo">
+                    <div class="tarjeta-deporte-encabezado">
+                        <h2 class="tarjeta-deporte-nombre">{{ d.nombre }}</h2>
+                        <span class="etiqueta">{{ d.categoria }}</span>
+                    </div>
+                    <p class="tarjeta-deporte-texto">{{ d.descripcion }}</p>
+                    <p class="tarjeta-deporte-datos muted">Edades: {{ d.edades }} · {{ d.horario }}</p>
+                    <a class="enlace-fuerte chico" href="{{ url_for('detalle_deporte', slug=d.slug) }}">Ver más →</a>
+                </div>
+
+            </article>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

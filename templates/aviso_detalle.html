@@ -1,0 +1,52 @@
+{# Un solo aviso. Aquí llega el coach después de publicar uno:
+   primero sale la animación de éxito (palomita y pantalla de color)
+   y luego se ve el aviso tal como lo ve la gente.
+   La animación es solo CSS (ver "Aviso publicado" en estilos.css). #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - {{ anuncio.titulo }}{% endblock %}
+
+{% block contenido %}
+
+{% if recien_publicado %}
+    <!-- ===== Animación de éxito (solo la primera vez, justo después de publicar) =====
+         1. un círculo verde crece desde el centro y llena la pantalla
+         2. se dibuja la palomita
+         3. aparece el texto y todo se desvanece -->
+    <div class="exito" role="status">
+        <div class="exito-fondo"></div>
+        <div class="exito-contenido">
+            <svg class="exito-palomita" viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="exito-circulo" cx="26" cy="26" r="24"/>
+                <path class="exito-trazo" d="M15 27 L23 35 L38 18"/>
+            </svg>
+            <p class="exito-texto">¡Anuncio publicado!</p>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Con la clase "con-entrada", cada bloque entra deslizándose cuando termina la animación -->
+<div class="contenedor avisos-pagina {% if recien_publicado %}con-entrada{% endif %}">
+
+    <!-- Migas: dónde estamos -->
+    <p class="migas">
+        <a href="{{ url_for('avisos') }}">Avisos</a> / {{ anuncio.titulo }}
+    </p>
+
+    <!-- Mensajes de flash() (ej. "¡Anuncio publicado!"), también como texto -->
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+        <p class="alerta-exito aviso-mensaje-exito" role="status">{{ mensaje }}</p>
+    {% endfor %}
+
+    {% set a = anuncio %}
+    {% include "_aviso_tarjeta.html" %}
+
+    <div class="aviso-acciones">
+        <a class="btn" href="{{ url_for('avisos') }}">Ver todos los avisos</a>
+        {% if session.get('admin') %}
+            <a class="btn-borde" href="{{ url_for('admin_panel') }}#anuncios">Volver al panel</a>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

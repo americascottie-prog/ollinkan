@@ -1,0 +1,68 @@
+{# Galería de fotos: Conoce la comunidad (equipos) y Conoce el Tepalcates (instalaciones).
+   No tienen boceto (pedido del usuario); usan los colores de su tarjeta del Inicio.
+   Las fotos se buscan en static/img/ con el nombre que dice contenido.py.
+   Mientras una foto no exista, se ve el recuadro rayado con el nombre del archivo
+   que falta: así se sabe exactamente cómo guardarla. #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - {{ pagina.titulo }}{% endblock %}
+
+{% block contenido %}
+
+<!-- ===== Franja de arriba, de lado a lado, con el color de la tarjeta ===== -->
+<section class="info-franja" style="--color-pagina: {{ pagina.color }};">
+    <div class="contenedor angosto info-franja-interior">
+        <p class="migas info-migas"><a href="{{ url_for('inicio') }}">Inicio</a> / {{ pagina.titulo }}</p>
+        <img class="info-franja-icono" src="{{ url_for('static', filename='img/iconos/' + pagina.icono) }}" alt="">
+        <h1 class="titulo-pagina">{{ pagina.titulo }}</h1>
+        <p class="info-intro">{{ pagina.intro }}</p>
+    </div>
+</section>
+
+<div class="contenedor angosto info-pagina" style="--color-pagina: {{ pagina.color }};">
+
+    <!-- Datos del lugar (solo en Conoce el Tepalcates) -->
+    {% if pagina.datos %}
+        <dl class="galeria-datos">
+            {% for d in pagina.datos %}
+                <div class="card galeria-dato">
+                    <dt class="muted">{{ d.etiqueta }}</dt>
+                    <dd>{{ d.valor }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+    {% endif %}
+
+    <!-- ===== Fotos ===== -->
+    <div class="galeria">
+        {% for f in pagina.fotos %}
+            <figure class="card galeria-foto">
+                <!-- Si la foto es de un equipo, toda la tarjeta lleva a su deporte -->
+                {% if f.deporte %}<a class="galeria-enlace" href="{{ url_for('detalle_deporte', slug=f.deporte) }}">{% endif %}
+
+                {% if existe_imagen(f.archivo) %}
+                    <img class="galeria-imagen" src="{{ url_for('static', filename='img/' + f.archivo) }}" alt="{{ f.titulo }}" loading="lazy">
+                {% else %}
+                    <!-- Foto pendiente: muestra el nombre exacto con el que hay que guardarla -->
+                    <div class="galeria-imagen relleno">
+                        <span>Foto pendiente:<br><code>static/img/{{ f.archivo }}</code></span>
+                    </div>
+                {% endif %}
+
+                <figcaption class="galeria-titulo">
+                    {{ f.titulo }}
+                    {% if f.deporte %}<span class="galeria-flecha" aria-hidden="true">→</span>{% endif %}
+                </figcaption>
+
+                {% if f.deporte %}</a>{% endif %}
+            </figure>
+        {% endfor %}
+    </div>
+
+    <div class="info-acciones">
+        <a class="btn" href="{{ url_for('inscripcion') }}">Inscríbete</a>
+        <a class="enlace-fuerte chico" href="{{ url_for('deportes') }}">Ver las 11 disciplinas →</a>
+    </div>
+
+</div>
+{% endblock %}

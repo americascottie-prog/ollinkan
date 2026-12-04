@@ -1,0 +1,16 @@
+{# Página de error 404: la dirección no existe #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Página no encontrada{% endblock %}
+
+{% block contenido %}
+<div class="contenedor">
+    <div class="card error-tarjeta">
+        <p class="error-numero disp rosa">404</p>
+        <h1 class="titulo-pagina chico">No encontramos esta página</h1>
+        <p class="muted">Puede que el deporte o la dirección que buscas no exista.</p>
+        <a class="btn" href="{{ url_for('deportes') }}">Ver los 11 deportes</a>
+        <p><a class="enlace-fuerte chico" href="{{ url_for('inicio') }}">← Volver al inicio</a></p>
+    </div>
+</div>
+{% endblock %}

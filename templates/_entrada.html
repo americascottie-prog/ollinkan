@@ -1,0 +1,13 @@
+{# Capa de la animación de entrada. Se incluye con:
+       {% include "_entrada.html" %}
+   La página que la incluye puede definir "color_entrada" (por ejemplo
+   "cat-combate") para cambiar el color del punto; si no, sale rosa.
+   Está hecha solo con CSS (ver "Animación de entrada" en estilos.css):
+   el punto aparece, cae, el fondo sube desde abajo, el punto regresa
+   y se estira hasta llenar la pantalla; luego todo se desvanece. #}
+<div class="entrada {{ color_entrada }}" aria-hidden="true">
+    <div class="entrada-fondo"></div>
+    <div class="entrada-punto">
+        <img src="{{ url_for('static', filename='img/logo-icono.png') }}" alt="">
+    </div>
+</div>

@@ -1,0 +1,224 @@
+{# Panel del administrador: copia de bocetos/9 · Panel de administrador #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Panel de administrador{% endblock %}
+
+{# Barra superior propia del panel (reemplaza la del sitio) #}
+{% block barra %}
+<header class="barra admin-barra">
+    <div class="marca">
+        <img class="logo admin-logo" src="{{ url_for('static', filename='img/logo-icono.png') }}" alt="Logo de Ollinkan">
+        <span class="disp admin-nombre">Ollinkan</span>
+        <span class="etiqueta">Administrador</span>
+    </div>
+    <div class="admin-usuario">
+        <!-- session["admin"] es el usuario que inició sesión; capitalize pone la primera letra en mayúscula -->
+        <span>Hola, <strong>{{ session['admin']|capitalize }}</strong></span>
+        <a class="enlace-fuerte chico" href="{{ url_for('admin_logout') }}">Cerrar sesión</a>
+    </div>
+</header>
+{% endblock %}
+
+{# El panel no lleva pie de página #}
+{% block pie %}{% endblock %}
+
+{% block contenido %}
+<div class="admin-cuerpo">
+
+    <!-- Menú lateral: los enlaces con # saltan a una sección de esta misma página -->
+    <nav class="card admin-menu">
+        <a href="#anuncios" class="admin-menu-enlace enlace-anuncios">Anuncios</a>
+        <a href="#inscritos" class="admin-menu-enlace enlace-inscritos">Inscripciones</a>
+        <a href="{{ url_for('inicio') }}" class="admin-menu-enlace">Ver sitio público</a>
+    </nav>
+
+    <div class="admin-secciones">
+
+        <!-- Mensajes de flash() (ej. "Anuncio eliminado.") -->
+        {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+            <p class="alerta-exito" role="status">{{ mensaje }}</p>
+        {% endfor %}
+
+        <!-- ===== Anuncios: "Crear anuncio" a la izquierda y "Anuncios publicados"
+             a la derecha, como en bocetos/9 ===== -->
+        <section id="anuncios" class="admin-anuncios">
+
+            <!-- Formulario: crea uno nuevo, o edita uno si "editando" tiene un anuncio.
+                 Si hubo errores, Flask vuelve a llenar los campos con lo que se escribió
+                 y pone cada error debajo de su campo. -->
+            <form class="card admin-tarjeta form-anuncio" id="form-anuncio" method="post"
+                  action="{% if editando %}{{ url_for('editar_anuncio', id_anuncio=editando.id) }}{% else %}{{ url_for('crear_anuncio') }}{% endif %}">
+                <!-- Código CSRF escondido: sin él, Flask-WTF rechaza el formulario -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <h2 class="admin-titulo">{% if editando %}Editar anuncio{% else %}Crear anuncio{% endif %}</h2>
+
+                <!-- Título. aria-describedby conecta el campo con su contador y su error
+                     (los lectores de pantalla los leen); aria-invalid avisa si está mal. -->
+                <div class="campo">
+                    <label for="titulo">Título</label>
+                    <input type="text" id="titulo" name="titulo" value="{{ datos_anuncio.titulo }}"
+                           placeholder="Ej. Cambio de horario" minlength="3" maxlength="80" required
+                           aria-describedby="contador-titulo error-titulo"
+                           {% if errores.titulo %}aria-invalid="true"{% endif %}>
+                    <div class="campo-pie">
+                        <p class="error-campo" id="error-titulo">{{ errores.titulo or '' }}</p>
+                        <span class="contador" id="contador-titulo">{{ datos_anuncio.titulo|length }}/80</span>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="mensaje">Mensaje</label>
+                    <textarea id="mensaje" name="mensaje" rows="4" placeholder="Escribe aquí el mensaje"
+                              minlength="10" maxlength="400" required
+                              aria-describedby="contador-mensaje error-mensaje"
+                              {% if errores.mensaje %}aria-invalid="true"{% endif %}>{{ datos_anuncio.mensaje }}</textarea>
+                    <div class="campo-pie">
+                        <p class="error-campo" id="error-mensaje">{{ errores.mensaje or '' }}</p>
+                        <span class="contador" id="contador-mensaje">{{ datos_anuncio.mensaje|length }}/400</span>
+                    </div>
+                </div>
+
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="tipo">Tipo</label>
+                        <select id="tipo" name="tipo" required aria-describedby="error-tipo"
+                                {% if errores.tipo %}aria-invalid="true"{% endif %}>
+                            {% for nombre in TIPOS_ANUNCIO %}
+                                <!-- data-clase y data-icono: anuncios.js los usa para la vista previa -->
+                                <option value="{{ nombre }}" {% if datos_anuncio.tipo == nombre %}selected{% endif %}
+                                        data-clase="{{ TIPOS_ANUNCIO[nombre].clase }}"
+                                        data-icono="{{ url_for('static', filename='img/iconos/' + TIPOS_ANUNCIO[nombre].icono) }}">{{ nombre }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="error-campo" id="error-tipo">{{ errores.tipo or '' }}</p>
+                    </div>
+                    <div class="campo">
+                        <label for="fecha">Fecha</label>
+                        <input type="date" id="fecha" name="fecha" value="{{ datos_anuncio.fecha }}" required
+                               aria-describedby="error-fecha"
+                               {% if errores.fecha %}aria-invalid="true"{% endif %}>
+                        <p class="error-campo" id="error-fecha">{{ errores.fecha or '' }}</p>
+                    </div>
+                </div>
+
+                <!-- Vista previa: así se verá en la página de Avisos.
+                     anuncios.js la cambia mientras escribes (con textContent: el texto
+                     siempre se muestra como texto, nunca como código). -->
+                <div class="vista-previa">
+                    <p class="vista-previa-etiqueta">Vista previa</p>
+                    {% set a = datos_anuncio %}
+                    {% include "_aviso_tarjeta.html" %}
+                </div>
+
+                <button class="btn btn-ancho" type="submit">{% if editando %}Guardar cambios{% else %}Publicar{% endif %}</button>
+                {% if editando %}
+                    <a class="enlace-fuerte chico cancelar-edicion" href="{{ url_for('admin_panel') }}#anuncios">Cancelar</a>
+                {% endif %}
+            </form>
+
+            <!-- Lista de anuncios publicados -->
+            <div class="card admin-tarjeta">
+                <h2 class="admin-titulo">Anuncios publicados</h2>
+                {% for a in anuncios %}
+                    <div class="anuncio-fila">
+                        <div>
+                            <span class="etiqueta {{ TIPOS_ANUNCIO.get(a.tipo, TIPOS_ANUNCIO['Aviso']).clase }}">{{ a.tipo }}</span>
+                            <p class="anuncio-fila-titulo">
+                                <a href="{{ url_for('aviso_detalle', id_anuncio=a.id) }}">{{ a.titulo }}</a>
+                            </p>
+                            <p class="muted anuncio-fila-fecha">{{ a.fecha|fecha_es }}</p>
+                        </div>
+                        <div class="anuncio-fila-botones">
+                            <a class="btn-borde" href="{{ url_for('editar_anuncio', id_anuncio=a.id) }}#anuncios">Editar</a>
+                            <!-- Eliminar es un formulario POST (nunca un enlace).
+                                 Con JavaScript, antes se abre la ventana para confirmar. -->
+                            <form class="form-eliminar" method="post" action="{{ url_for('borrar_anuncio', id_anuncio=a.id) }}" data-titulo="{{ a.titulo }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn-borde peligro" type="submit">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="muted">Aún no hay anuncios. Crea el primero con el formulario.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Ventana para confirmar que se quiere eliminar (la abre anuncios.js).
+             <dialog> es la ventana de HTML: bloquea lo de atrás y se cierra con Escape. -->
+        <dialog class="modal" id="modal-eliminar" aria-labelledby="modal-eliminar-titulo" aria-describedby="modal-eliminar-texto">
+            <h2 class="modal-titulo" id="modal-eliminar-titulo">¿Eliminar este anuncio?</h2>
+            <p class="muted" id="modal-eliminar-texto">Esta acción no se puede deshacer.</p>
+            <p class="modal-anuncio" id="modal-eliminar-anuncio"></p>
+            <div class="modal-botones">
+                <button class="btn-borde" type="button" id="modal-cancelar">Cancelar</button>
+                <button class="btn peligro" type="button" id="modal-confirmar">Eliminar</button>
+            </div>
+        </dialog>
+
+        <!-- ===== Inscripciones ===== -->
+        <section id="inscritos" class="card admin-tarjeta">
+            <div class="admin-tarjeta-encabezado">
+                <div>
+                    <h2 class="admin-titulo">Inscripciones</h2>
+                    <p class="muted admin-subtitulo">Personas registradas desde el formulario del sitio.</p>
+                </div>
+
+                <!-- Formulario GET: el filtro viaja en la dirección (?disciplina=...).
+                     #inscritos al final hace que la página vuelva a esta sección. -->
+                <form class="filtro" method="get" action="{{ url_for('admin_panel') }}#inscritos">
+                    <label for="disciplina">Filtrar por disciplina</label>
+                    <div class="filtro-fila">
+                        <div class="campo">
+                            <select id="disciplina" name="disciplina">
+                                <option value="">Todas</option>
+                                {% for d in deportes %}
+                                    <option value="{{ d.slug }}" {% if filtro == d.slug %}selected{% endif %}>{{ d.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button class="btn-borde" type="submit">Filtrar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- La tabla va dentro de un div con scroll horizontal para el celular -->
+            <div class="tabla-scroll">
+                <table class="tabla-admin">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Edad</th>
+                            <th>Teléfono</th>
+                            <th>Disciplina</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in inscritos %}
+                            <tr>
+                                <td class="negritas">{{ p.nombre }}</td>
+                                <td>{{ p.edad }}</td>
+                                <td>{{ p.telefono }}</td>
+                                <td>{{ p.disciplina }}</td>
+                                <td>{{ p.fecha }}</td>
+                            </tr>
+                        {% else %}
+                            <!-- "else" del for: se muestra si la lista está vacía -->
+                            <tr>
+                                <td colspan="5" class="muted">Todavía no hay inscripciones{% if filtro %} en esta disciplina{% endif %}.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/anuncios.js') }}" defer></script>
+{% endblock %}
