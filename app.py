@@ -4,6 +4,11 @@
 # os sirve para revisar si un archivo existe (viene incluido con Python)
 import os
 
+# sys, threading y webbrowser: para el programa Ollinkan.exe (vienen con Python)
+import sys
+import threading
+import webbrowser
+
 # Flask: plantillas, datos de la dirección, errores, mensajes, redirecciones y sesión
 from flask import Flask, render_template, request, abort, flash, redirect, url_for, session
 
@@ -19,19 +24,23 @@ from datetime import datetime
 # Flask-WTF: protección CSRF (ver más abajo). Es la única librería aparte de Flask.
 from flask_wtf.csrf import CSRFProtect, CSRFError
 
-# Los datos de los deportes están en datos.py
-from datos import DEPORTES, FILTROS, PREGUNTAS, buscar_deporte
+# datos.py: los deportes iniciales (se copian a la base la primera vez), filtros y test
+from datos import DEPORTES, FILTROS, PREGUNTAS, POR_CONFIRMAR
 
 # El contenido de las páginas de las tarjetas del Inicio está en contenido.py
-from contenido import (PAGINA_SALUD, PAGINA_MENTE, PAGINA_PREVENCION,
-                       PAGINA_COMUNIDAD, PAGINA_TEPALCATES)
+from contenido import PAGINA_SALUD, PAGINA_PREVENCION, PAGINA_TEPALCATES
 
 # Las funciones de la base de datos están en database.py
 from database import (crear_tablas, guardar_inscripcion, crear_administrador_inicial,
                       buscar_administrador, obtener_inscripciones,
                       crear_usuario, buscar_usuario, inscripciones_de_usuario,
-                      guardar_anuncio, obtener_anuncios, contar_anuncios,
-                      buscar_anuncio, actualizar_anuncio, eliminar_anuncio)
+                      buscar_usuario_por_id, obtener_usuarios, cambiar_rol,
+                      guardar_anuncio, obtener_anuncios, contar_anuncios, anuncios_de_autor,
+                      buscar_anuncio, actualizar_anuncio, eliminar_anuncio,
+                      llenar_deportes_iniciales, obtener_deportes, buscar_deporte,
+                      guardar_deporte, actualizar_deporte, cambiar_horario, eliminar_deporte,
+                      guardar_evento, eventos_proximos, obtener_eventos, buscar_evento,
+                      eliminar_evento, contar_deportes)
 
 # Creamos la aplicación
 app = Flask(__name__)
@@ -44,9 +53,14 @@ app.secret_key = os.environ.get("SECRET_KEY", "solo-para-desarrollo-ollinkan")
 app.config["WTF_CSRF_TIME_LIMIT"] = None
 csrf = CSRFProtect(app)
 
+# Las fotos que sube el admin pueden pesar máximo 5 MB
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
 def preparar_base_de_datos():
     """Crea las tablas y el primer administrador si faltan (si ya existen, no cambia nada)."""
     crear_tablas()
+    # La primera vez, los deportes de datos.py se copian a la base
+    llenar_deportes_iniciales(DEPORTES)
     # Usuario y contraseña se pueden cambiar con variables de entorno
     crear_administrador_inicial(
         os.environ.get("ADMIN_USUARIO", "coach"),
@@ -88,55 +102,64 @@ def fecha_es(texto):
 
 # ===== Datos de ejemplo (más adelante vendrán de la base de datos) =====
 
-# Las 6 tarjetas del Inicio. "enlace" es la ruta; "clave" + "Titulo"/"Frase" son sus textos en idiomas.js
+# Las 4 tarjetas del Inicio. "enlace" es la ruta; "clave" + "Titulo"/"Frase" son sus textos en idiomas.js
 TARJETAS_INICIO = [
     {"titulo": "Mejora tu salud", "frase": "Tu cuerpo también merece atención.",
      "color": "#B5176E", "icono": "salud.svg", "enlace": "salud", "clave": "salud"},
-    {"titulo": "Conoce la comunidad", "frase": "Comparte, motívate y haz nuevos amigos.",
-     "color": "#1D5FD6", "icono": "comunidad.svg", "enlace": "comunidad", "clave": "comunidad"},
     {"titulo": "Previene adicciones", "frase": "El deporte te da fuerza, disciplina y nuevas metas.",
      "color": "#6D28D9", "icono": "escudo.svg", "enlace": "prevencion", "clave": "prevencion"},
-    {"titulo": "Disfruta el deporte", "frase": "11 disciplinas para elegir en tu deportivo.",
+    {"titulo": "Disfruta el deporte", "frase": "disciplinas para elegir en tu deportivo.", "numero": True,
      "color": "#0E7490", "icono": "ondas.svg", "enlace": "deportes", "clave": "disfruta"},
-    {"titulo": "Fortalece tu mente", "frase": "El deporte también te da equilibrio.",
-     "color": "#B45309", "icono": "estrella.svg", "enlace": "salud_mental", "clave": "mente"},
     {"titulo": "Conoce el Tepalcates", "frase": "Un espacio para crecer, compartir y lograr más.",
      "color": "#A21CAF", "icono": "ubicacion.svg", "enlace": "tepalcates", "clave": "tepalcates"},
 ]
 
-# Próximos eventos de ejemplo.
-# "clave" es el nombre del evento en static/js/idiomas.js (botón de idioma).
-EVENTOS = [
-    {"dia": "08", "mes": "nov", "nombre": "Torneo interno de fútbol",
-     "hora": "10:00 h", "color": "#6D28D9", "clave": "torneoFutbol"},
-    {"dia": "15", "mes": "nov", "nombre": "Exhibición de karate",
-     "hora": "12:00 h", "color": "#B5176E", "clave": "exhibicionKarate"},
-    {"dia": "22", "mes": "nov", "nombre": "Carrera atlética familiar",
-     "hora": "08:00 h", "color": "#1D5FD6", "clave": "carreraFamiliar"},
-]
+# Meses cortos para el cuadrito de fecha de los eventos ("nov").
+# idiomas.js los traduce con las claves "mesEne", "mesFeb"...
+MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun",
+                "jul", "ago", "sep", "oct", "nov", "dic"]
+
+# Colores de los cuadritos de fecha: se van turnando
+COLORES_EVENTO = ["#6D28D9", "#B5176E", "#1D5FD6"]
+
+
+def preparar_eventos(filas):
+    """Convierte los eventos de la base en lo que necesita la plantilla:
+    día ("08"), mes corto ("nov"), hora y un color."""
+    eventos = []
+    numero = 0
+    for fila in filas:
+        mes = int(fila["fecha"][5:7])          # "2026-11-08" -> 11
+        eventos.append({
+            "id": fila["id"],
+            "nombre": fila["nombre"],
+            "fecha": fila["fecha"],
+            "dia": fila["fecha"][8:10],
+            "mes": MESES_CORTOS[mes - 1],
+            "hora": fila["hora"] + " h",
+            "color": COLORES_EVENTO[numero % len(COLORES_EVENTO)],
+            "id_autor": fila["id_autor"],
+        })
+        numero = numero + 1
+    return eventos
+
+
+def hoy_texto():
+    """La fecha de hoy como "AAAA-MM-DD"."""
+    return datetime.now().strftime("%Y-%m-%d")
 
 
 # ===== Páginas de las tarjetas de color del Inicio =====
-# Su contenido está en contenido.py; usan info.html (3) y galeria.html (2)
+# Su contenido está en contenido.py; usan info.html (2) y galeria.html (1)
 
 @app.route("/salud")
 def salud():
     return render_template("info.html", pagina=PAGINA_SALUD)
 
 
-@app.route("/salud-mental")
-def salud_mental():
-    return render_template("info.html", pagina=PAGINA_MENTE)
-
-
 @app.route("/prevencion")
 def prevencion():
     return render_template("info.html", pagina=PAGINA_PREVENCION)
-
-
-@app.route("/comunidad")
-def comunidad():
-    return render_template("galeria.html", pagina=PAGINA_COMUNIDAD)
 
 
 @app.route("/tepalcates")
@@ -153,7 +176,8 @@ def inicio():
         tarjetas=TARJETAS_INICIO,
         # Los 3 anuncios más recientes (si no hay, la tarjeta "Avisos" no se muestra)
         avisos=obtener_anuncios(limite=3),
-        eventos=EVENTOS,
+        # Los 3 eventos más cercanos (de hoy en adelante)
+        eventos=preparar_eventos(eventos_proximos(hoy_texto(), limite=3)),
     )
 
 
@@ -167,19 +191,19 @@ def deportes():
         # Guardamos solo los deportes de esa categoría
         categoria = FILTROS[tipo]
         lista = []
-        for deporte in DEPORTES:
+        for deporte in obtener_deportes():
             if deporte["categoria"] == categoria:
                 lista.append(deporte)
     else:
-        # Sin filtro (o con uno que no existe) mostramos los 11
+        # Sin filtro (o con uno que no existe) mostramos todos
         tipo = ""
-        lista = DEPORTES
+        lista = obtener_deportes()
 
     return render_template("deportes.html", deportes=lista, tipo_actual=tipo)
 
 
 # Detalle de un deporte: /deportes/natacion
-# Una sola plantilla sirve para los 11 deportes.
+# Una sola plantilla sirve para todos los deportes.
 @app.route("/deportes/<slug>")
 def detalle_deporte(slug):
     deporte = buscar_deporte(slug)
@@ -223,23 +247,26 @@ def recomendar_deportes(respuestas):
     los puntos que esa opción le da a cada deporte (están en datos.py).
     """
     # 1. Todos los deportes empiezan con 0 puntos
+    deportes = obtener_deportes()
     puntos = {}
-    for deporte in DEPORTES:
+    for deporte in deportes:
         puntos[deporte["slug"]] = 0
 
     # 2. Sumamos los puntos de cada respuesta
     for pregunta in PREGUNTAS:
         opcion = buscar_opcion(pregunta, respuestas[pregunta["clave"]])
         for slug in opcion["puntos"]:
-            puntos[slug] = puntos[slug] + opcion["puntos"][slug]
+            # Si el admin borró ese deporte, ya no cuenta
+            if slug in puntos:
+                puntos[slug] = puntos[slug] + opcion["puntos"][slug]
 
     # 3. Ordenamos los deportes de más a menos puntos.
     #    Esta función le dice a sorted() con qué número comparar cada deporte.
     def puntos_del_deporte(deporte):
         return puntos[deporte["slug"]]
 
-    # De mayor a menor; en un empate se respeta el orden de DEPORTES
-    ordenados = sorted(DEPORTES, key=puntos_del_deporte, reverse=True)
+    # De mayor a menor; en un empate se respeta el orden de la lista
+    ordenados = sorted(deportes, key=puntos_del_deporte, reverse=True)
 
     # 4. Nos quedamos con los primeros, sin pasar de MAX_RESULTADOS
     #    y sin incluir deportes que sacaron 0 puntos.
@@ -364,6 +391,34 @@ def login_requerido(funcion):
     @wraps(funcion)   # conserva el nombre de la ruta original (lo necesita url_for)
     def envoltura(*args, **kwargs):
         if "admin" not in session:
+            return redirect(url_for("login"))
+        return funcion(*args, **kwargs)
+    return envoltura
+
+
+def maestro_actual():
+    """Si quien inició sesión es maestro, regresa su cuenta; si no, None.
+    Se revisa en la base cada vez: si el admin le quita el permiso, se nota enseguida."""
+    if "usuario_id" not in session:
+        return None
+    usuario = buscar_usuario_por_id(session["usuario_id"])
+    if usuario is None or usuario["rol"] != "maestro":
+        return None
+    return usuario
+
+
+# Así base.html sabe si mostrar "Mi panel" en el menú
+@app.context_processor
+def datos_para_el_menu():
+    # total_deportes: así "11 disciplinas" cambia solo si el admin agrega o quita un deporte
+    return {"es_maestro": maestro_actual() is not None, "total_deportes": contar_deportes()}
+
+
+def maestro_requerido(funcion):
+    """Decorador @maestro_requerido: solo deja pasar a una cuenta con rol de maestro."""
+    @wraps(funcion)
+    def envoltura(*args, **kwargs):
+        if maestro_actual() is None:
             return redirect(url_for("login"))
         return funcion(*args, **kwargs)
     return envoltura
@@ -589,7 +644,7 @@ def inscripcion():
             # la página, no se vuelve a enviar la inscripción.
             return redirect(url_for("inscripcion_lista", deporte=deporte["slug"]))
 
-    return render_template("inscripcion.html", datos=datos, deportes=DEPORTES, horarios=HORARIOS)
+    return render_template("inscripcion.html", datos=datos, deportes=obtener_deportes(), horarios=HORARIOS)
 
 
 # Confirmación después de inscribirse
@@ -688,7 +743,9 @@ def mostrar_panel(datos_anuncio=None, errores=None, editando=None, estado=200):
     return render_template(
         "admin_panel.html",
         inscritos=inscritos,
-        deportes=DEPORTES,
+        deportes=obtener_deportes(),
+        eventos=preparar_eventos(obtener_eventos()),
+        usuarios=obtener_usuarios(),
         filtro=filtro,
         anuncios=obtener_anuncios(),
         datos_anuncio=datos_anuncio,
@@ -761,6 +818,349 @@ def borrar_anuncio(id_anuncio):
     return redirect(url_for("admin_panel") + "#anuncios")
 
 
+# ---------- Deportes del panel (admin) ----------
+
+# Letras con acento -> sin acento, para armar el slug ("Básquetbol" -> "basquetbol")
+SIN_ACENTOS = {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ü": "u", "ñ": "n"}
+
+# Tipos de foto que se aceptan
+EXTENSIONES_FOTO = ["jpg", "jpeg", "png", "webp"]
+
+
+def hacer_slug(nombre):
+    """Convierte un nombre en un slug para la dirección: "Tocho bandera" -> "tocho-bandera"."""
+    slug = ""
+    for letra in nombre.lower():
+        letra = SIN_ACENTOS.get(letra, letra)
+        if letra.isalnum() and letra.isascii():
+            slug = slug + letra
+        elif not slug.endswith("-"):
+            slug = slug + "-"        # espacios y signos se vuelven un guion
+    return slug.strip("-")
+
+
+def es_imagen(archivo):
+    """Revisa los primeros bytes del archivo para saber si de verdad es una foto
+    (JPG, PNG o WEBP), no solo por su nombre."""
+    inicio = archivo.read(12)
+    archivo.seek(0)                  # regresamos al principio para poder guardarlo después
+    if inicio[:3] == b"\xff\xd8\xff":
+        return True                  # JPG
+    if inicio[:8] == b"\x89PNG\r\n\x1a\n":
+        return True                  # PNG
+    if inicio[:4] == b"RIFF" and inicio[8:12] == b"WEBP":
+        return True                  # WEBP
+    return False
+
+
+def leer_formulario_deporte():
+    """Lee el formulario de un deporte; .strip() quita espacios al inicio y al final."""
+    datos = {}
+    for campo in ["nombre", "categoria", "descripcion", "descripcion_larga", "beneficios",
+                  "horario", "edades", "que_llevar", "reglas", "credito_foto"]:
+        datos[campo] = request.form.get(campo, "").strip()
+    return datos
+
+
+def validar_deporte(datos, slug_nuevo=None):
+    """Revisa el formulario del deporte. Regresa un diccionario con un error por campo.
+    slug_nuevo: solo al agregar, para revisar que no exista otro igual."""
+    errores = {}
+    if len(datos["nombre"]) < 2 or len(datos["nombre"]) > 40:
+        errores["nombre"] = "El nombre debe tener entre 2 y 40 caracteres."
+    elif slug_nuevo is not None and (slug_nuevo == "" or buscar_deporte(slug_nuevo) is not None):
+        errores["nombre"] = "Ya existe un deporte con ese nombre."
+    if datos["categoria"] not in FILTROS.values():
+        errores["categoria"] = "Elige una categoría de la lista."
+    if len(datos["descripcion"]) < 10 or len(datos["descripcion"]) > 120:
+        errores["descripcion"] = "La descripción corta debe tener entre 10 y 120 caracteres."
+    if len(datos["descripcion_larga"]) < 10 or len(datos["descripcion_larga"]) > 600:
+        errores["descripcion_larga"] = "La descripción debe tener entre 10 y 600 caracteres."
+    for campo in ["beneficios", "que_llevar", "reglas"]:
+        if len(datos[campo]) > 800:
+            errores[campo] = "Escribe máximo 800 caracteres."
+    for campo in ["horario", "edades", "credito_foto"]:
+        if len(datos[campo]) > 150:
+            errores[campo] = "Escribe máximo 150 caracteres."
+    # La foto es opcional; si mandan una, revisamos que sea una foto de verdad
+    foto = request.files.get("foto")
+    if foto and foto.filename != "":
+        extension = foto.filename.rsplit(".", 1)[-1].lower()
+        if extension not in EXTENSIONES_FOTO or not es_imagen(foto):
+            errores["foto"] = "La foto debe ser JPG, PNG o WEBP."
+    return errores
+
+
+def guardar_foto(slug, imagen_anterior):
+    """Si el admin subió una foto, la guarda como static/img/deportes/<slug>.<extensión>
+    y regresa su ruta. Si no subió ninguna, regresa la que ya tenía."""
+    foto = request.files.get("foto")
+    if not foto or foto.filename == "":
+        return imagen_anterior
+    extension = foto.filename.rsplit(".", 1)[-1].lower()
+    if extension == "jpeg":
+        extension = "jpg"
+    nueva = "deportes/" + slug + "." + extension
+    # Si la foto anterior tenía otra extensión, la borramos para no dejar basura
+    if imagen_anterior != "" and imagen_anterior != nueva and existe_imagen(imagen_anterior):
+        os.remove(os.path.join(app.static_folder, "img", imagen_anterior))
+    foto.save(os.path.join(app.static_folder, "img", nueva))
+    return nueva
+
+
+def lista_a_texto(lista):
+    """Lo contrario de texto_a_lista: une la lista en renglones para el formulario."""
+    return "\n".join(lista)
+
+
+def que_llevar_con_iconos(texto, deporte):
+    """En el formulario "Qué llevar" solo se escriben nombres, un renglón por cosa.
+    Si una cosa ya existía, conserva su icono; si es nueva, lleva la palomita."""
+    iconos = {}
+    if deporte is not None:
+        for cosa in deporte["que_llevar"]:
+            iconos[cosa["nombre"]] = cosa["icono"]
+    renglones = []
+    for renglon in texto.splitlines():
+        nombre = renglon.strip().replace("|", "")
+        if nombre != "":
+            renglones.append(nombre + "|" + iconos.get(nombre, "palomita.svg"))
+    return "\n".join(renglones)
+
+
+def completar_deporte(datos, deporte):
+    """Prepara los datos antes de guardarlos: lo vacío dice "[POR CONFIRMAR]"."""
+    for campo in ["horario", "edades", "reglas"]:
+        if datos[campo] == "":
+            datos[campo] = POR_CONFIRMAR
+    if datos["que_llevar"] == "":
+        datos["que_llevar"] = POR_CONFIRMAR + "|pregunta.svg"
+    else:
+        datos["que_llevar"] = que_llevar_con_iconos(datos["que_llevar"], deporte)
+    return datos
+
+
+@app.route("/admin/deportes/nuevo", methods=["GET", "POST"])
+@login_requerido
+def nuevo_deporte():
+    datos = {"nombre": "", "categoria": "Combate", "descripcion": "", "descripcion_larga": "",
+             "beneficios": "", "horario": "", "edades": "", "que_llevar": "", "reglas": "",
+             "credito_foto": ""}
+    errores = {}
+    if request.method == "POST":
+        datos = leer_formulario_deporte()
+        slug = hacer_slug(datos["nombre"])
+        errores = validar_deporte(datos, slug_nuevo=slug)
+        if len(errores) == 0:
+            datos = completar_deporte(datos, None)
+            datos["imagen"] = guardar_foto(slug, "")
+            if datos["imagen"] == "":
+                datos["imagen"] = "deportes/" + slug + ".jpg"   # se ve rayada hasta que suban la foto
+            guardar_deporte(slug, datos)
+            flash("Deporte agregado.", "exito")
+            return redirect(url_for("admin_panel") + "#deportes")
+    return render_template("admin_deporte.html", datos=datos, errores=errores,
+                           deporte=None, categorias=FILTROS.values()), (400 if errores else 200)
+
+
+@app.route("/admin/deportes/<slug>/editar", methods=["GET", "POST"])
+@login_requerido
+def editar_deporte(slug):
+    deporte = buscar_deporte(slug)
+    if deporte is None:
+        abort(404)
+    errores = {}
+    if request.method == "GET":
+        # El formulario sale lleno; las listas van un renglón por cosa
+        datos = dict(deporte)
+        datos["beneficios"] = lista_a_texto(deporte["beneficios"])
+        datos["reglas"] = lista_a_texto(deporte["reglas"])
+        nombres = []
+        for cosa in deporte["que_llevar"]:
+            nombres.append(cosa["nombre"])
+        datos["que_llevar"] = lista_a_texto(nombres)
+    else:
+        datos = leer_formulario_deporte()
+        errores = validar_deporte(datos)
+        if len(errores) == 0:
+            datos = completar_deporte(datos, deporte)
+            datos["imagen"] = guardar_foto(slug, deporte["imagen"])
+            actualizar_deporte(slug, datos)
+            flash("Deporte actualizado.", "exito")
+            return redirect(url_for("admin_panel") + "#deportes")
+    return render_template("admin_deporte.html", datos=datos, errores=errores,
+                           deporte=deporte, categorias=FILTROS.values()), (400 if errores else 200)
+
+
+@app.route("/admin/deportes/<slug>/eliminar", methods=["POST"])
+@login_requerido
+def borrar_deporte(slug):
+    if buscar_deporte(slug) is None:
+        abort(404)
+    eliminar_deporte(slug)
+    flash("Deporte eliminado.", "exito")
+    return redirect(url_for("admin_panel") + "#deportes")
+
+
+# ---------- Eventos (admin y maestros) ----------
+
+def validar_evento(nombre, fecha, hora):
+    """Revisa un evento nuevo. Regresa una lista de errores (vacía si está bien)."""
+    errores = []
+    if len(nombre) < 3 or len(nombre) > 60:
+        errores.append("El nombre del evento debe tener entre 3 y 60 caracteres.")
+    try:
+        datetime.strptime(fecha, "%Y-%m-%d")
+    except ValueError:
+        errores.append("Escribe una fecha válida para el evento.")
+    try:
+        datetime.strptime(hora, "%H:%M")
+    except ValueError:
+        errores.append("Escribe una hora válida para el evento.")
+    return errores
+
+
+def crear_evento_del_formulario(id_autor):
+    """Lee el formulario de evento y, si está bien, lo guarda. Regresa True si se guardó."""
+    nombre = request.form.get("nombre", "").strip()
+    fecha = request.form.get("fecha", "").strip()
+    hora = request.form.get("hora", "").strip()
+    errores = validar_evento(nombre, fecha, hora)
+    for error in errores:
+        flash(error, "error")
+    if len(errores) > 0:
+        return False
+    guardar_evento(nombre, fecha, hora, id_autor)
+    flash("Evento creado.", "exito")
+    return True
+
+
+@app.route("/admin/eventos/crear", methods=["POST"])
+@login_requerido
+def crear_evento():
+    crear_evento_del_formulario(None)
+    return redirect(url_for("admin_panel") + "#eventos")
+
+
+@app.route("/admin/eventos/<int:id_evento>/eliminar", methods=["POST"])
+@login_requerido
+def borrar_evento(id_evento):
+    if buscar_evento(id_evento) is None:
+        abort(404)
+    eliminar_evento(id_evento)
+    flash("Evento eliminado.", "exito")
+    return redirect(url_for("admin_panel") + "#eventos")
+
+
+# ---------- Usuarios y maestros (admin) ----------
+
+@app.route("/admin/usuarios/<int:id_usuario>/rol", methods=["POST"])
+@login_requerido
+def cambiar_rol_usuario(id_usuario):
+    if buscar_usuario_por_id(id_usuario) is None:
+        abort(404)
+    rol = request.form.get("rol", "")
+    deporte = request.form.get("deporte", "")
+    if rol == "maestro":
+        # Un maestro siempre es de un deporte que exista
+        if buscar_deporte(deporte) is None:
+            flash("Elige el deporte del maestro.", "error")
+            return redirect(url_for("admin_panel") + "#usuarios")
+        cambiar_rol(id_usuario, "maestro", deporte)
+        flash("Ahora es maestro.", "exito")
+    else:
+        cambiar_rol(id_usuario, "usuario", None)
+        flash("Ahora es usuario normal.", "exito")
+    return redirect(url_for("admin_panel") + "#usuarios")
+
+
+# ===== Panel del maestro =====
+# Un maestro solo puede: cambiar el horario de SU deporte, publicar avisos
+# y crear eventos (y borrar los suyos). Nada más.
+
+@app.route("/maestro")
+@maestro_requerido
+def maestro_panel():
+    maestro = maestro_actual()
+    return render_template(
+        "maestro_panel.html",
+        maestro=maestro,
+        deporte=buscar_deporte(maestro["deporte"]),
+        avisos=anuncios_de_autor(maestro["id"]),
+        eventos=preparar_eventos(obtener_eventos(maestro["id"])),
+        datos_anuncio=datos_vacios_anuncio(),
+    )
+
+
+@app.route("/maestro/horario", methods=["POST"])
+@maestro_requerido
+def maestro_horario():
+    maestro = maestro_actual()
+    horario = request.form.get("horario", "").strip()
+    if len(horario) < 3 or len(horario) > 150:
+        flash("El horario debe tener entre 3 y 150 caracteres.", "error")
+    else:
+        # Solo el deporte del maestro: el slug sale de su cuenta, no del formulario
+        cambiar_horario(maestro["deporte"], horario)
+        flash("Horario actualizado.", "exito")
+    return redirect(url_for("maestro_panel"))
+
+
+@app.route("/maestro/avisos/crear", methods=["POST"])
+@maestro_requerido
+def maestro_crear_aviso():
+    maestro = maestro_actual()
+    datos = leer_formulario_anuncio()
+    errores = validar_anuncio(datos)
+    if len(errores) > 0:
+        for campo in errores:
+            flash(errores[campo], "error")
+        return redirect(url_for("maestro_panel"))
+    id_nuevo = guardar_anuncio(datos["titulo"], datos["mensaje"], datos["tipo"],
+                               datos["fecha"], maestro["id"])
+    flash("¡Anuncio publicado!", "exito")
+    session["recien_publicado"] = id_nuevo
+    return redirect(url_for("aviso_detalle", id_anuncio=id_nuevo))
+
+
+@app.route("/maestro/avisos/<int:id_anuncio>/eliminar", methods=["POST"])
+@maestro_requerido
+def maestro_borrar_aviso(id_anuncio):
+    anuncio = buscar_anuncio(id_anuncio)
+    # Solo puede borrar SUS avisos
+    if anuncio is None or anuncio["id_autor"] != maestro_actual()["id"]:
+        abort(404)
+    eliminar_anuncio(id_anuncio)
+    flash("Anuncio eliminado.", "exito")
+    return redirect(url_for("maestro_panel"))
+
+
+@app.route("/maestro/eventos/crear", methods=["POST"])
+@maestro_requerido
+def maestro_crear_evento():
+    crear_evento_del_formulario(maestro_actual()["id"])
+    return redirect(url_for("maestro_panel"))
+
+
+@app.route("/maestro/eventos/<int:id_evento>/eliminar", methods=["POST"])
+@maestro_requerido
+def maestro_borrar_evento(id_evento):
+    evento = buscar_evento(id_evento)
+    # Solo puede borrar SUS eventos
+    if evento is None or evento["id_autor"] != maestro_actual()["id"]:
+        abort(404)
+    eliminar_evento(id_evento)
+    flash("Evento eliminado.", "exito")
+    return redirect(url_for("maestro_panel"))
+
+
+# Si la foto pesa más de 5 MB, Flask la rechaza antes de leerla
+@app.errorhandler(413)
+def foto_muy_grande(error):
+    flash("La foto pesa demasiado: el máximo es 5 MB.", "error")
+    return redirect(url_for("admin_panel") + "#deportes")
+
+
 # Si un formulario llega sin el código CSRF (o con uno falso), lo rechazamos
 @app.errorhandler(CSRFError)
 def error_csrf(error):
@@ -774,7 +1174,18 @@ def pagina_no_encontrada(error):
     return render_template("404.html"), 404
 
 
-# Esto solo se ejecuta cuando corremos "python app.py"
+# Esto solo se ejecuta cuando corremos "python app.py" o abrimos Ollinkan.exe
 if __name__ == "__main__":
-    # debug=True recarga la página sola cuando cambiamos el código
-    app.run(debug=True)
+    # sys.frozen existe solo dentro del programa Ollinkan.exe (hecho con PyInstaller)
+    if getattr(sys, "frozen", False):
+        # El puerto es 5000; se puede cambiar con la variable de entorno PUERTO
+        puerto = int(os.environ.get("PUERTO", "5000"))
+        direccion = "http://127.0.0.1:%d" % puerto
+        print("Ollinkan está abierto en " + direccion)
+        print("Para apagar la página, cierra esta ventana.")
+        # Abrimos el navegador 1.5 segundos después, cuando el servidor ya está listo
+        threading.Timer(1.5, lambda: webbrowser.open(direccion)).start()
+        app.run(port=puerto)
+    else:
+        # debug=True recarga la página sola cuando cambiamos el código
+        app.run(debug=True)

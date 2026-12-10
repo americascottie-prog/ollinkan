@@ -15,6 +15,8 @@ const textos = {
         iniciarSesion: "Iniciar sesión",
         cerrarSesion: "Cerrar sesión",
         misInscripciones: "Mis inscripciones",
+        menuPanel: "Panel",
+        miPanel: "Mi panel",
         menuAnuncios: "Anuncios",
         menuInscritos: "Inscritos",
 
@@ -34,17 +36,13 @@ const textos = {
         palabraSalud: "Salud",
         palabraComunidad: "Comunidad",
 
-        // Inicio: las 6 tarjetas de color (la clave de cada una está en app.py)
+        // Inicio: las 4 tarjetas de color (la clave de cada una está en app.py)
         saludTitulo: "Mejora tu salud",
         saludFrase: "Tu cuerpo también merece atención.",
-        comunidadTitulo: "Conoce la comunidad",
-        comunidadFrase: "Comparte, motívate y haz nuevos amigos.",
         prevencionTitulo: "Previene adicciones",
         prevencionFrase: "El deporte te da fuerza, disciplina y nuevas metas.",
         disfrutaTitulo: "Disfruta el deporte",
-        disfrutaFrase: "11 disciplinas para elegir en tu deportivo.",
-        menteTitulo: "Fortalece tu mente",
-        menteFrase: "El deporte también te da equilibrio.",
+        disfrutaFrase: "disciplinas para elegir en tu deportivo.",
         tepalcatesTitulo: "Conoce el Tepalcates",
         tepalcatesFrase: "Un espacio para crecer, compartir y lograr más.",
 
@@ -61,11 +59,9 @@ const textos = {
         tipoNueva: "Nueva actividad",
         tipoAviso: "Aviso",
 
-        // Inicio: próximos eventos (la clave de cada evento está en app.py)
+        // Inicio: próximos eventos (los nombres los escribe el admin o un maestro: no se traducen)
         eventosTitulo: "Próximos eventos",
-        torneoFutbol: "Torneo interno de fútbol",
-        exhibicionKarate: "Exhibición de karate",
-        carreraFamiliar: "Carrera atlética familiar",
+        sinEventos: "Pronto publicaremos nuevos eventos.",
 
         // Meses cortos de los eventos
         mesEne: "ene", mesFeb: "feb", mesMar: "mar", mesAbr: "abr",
@@ -85,6 +81,8 @@ const textos = {
         iniciarSesion: "Log in",
         cerrarSesion: "Log out",
         misInscripciones: "My sign-ups",
+        menuPanel: "Dashboard",
+        miPanel: "My dashboard",
         menuAnuncios: "Announcements",
         menuInscritos: "Sign-ups",
 
@@ -104,17 +102,13 @@ const textos = {
         palabraSalud: "Health",
         palabraComunidad: "Community",
 
-        // Inicio: las 6 tarjetas de color
+        // Inicio: las 4 tarjetas de color
         saludTitulo: "Improve your health",
         saludFrase: "Your body deserves care too.",
-        comunidadTitulo: "Meet the community",
-        comunidadFrase: "Share, get motivated and make new friends.",
         prevencionTitulo: "Prevent addictions",
         prevencionFrase: "Sports give you strength, discipline and new goals.",
         disfrutaTitulo: "Enjoy sports",
-        disfrutaFrase: "11 disciplines to choose from at your sports center.",
-        menteTitulo: "Strengthen your mind",
-        menteFrase: "Sports also give you balance.",
+        disfrutaFrase: "disciplines to choose from at your sports center.",
         tepalcatesTitulo: "Discover Tepalcates",
         tepalcatesFrase: "A place to grow, share and achieve more.",
 
@@ -133,9 +127,7 @@ const textos = {
 
         // Inicio: próximos eventos
         eventosTitulo: "Upcoming events",
-        torneoFutbol: "In-house soccer tournament",
-        exhibicionKarate: "Karate exhibition",
-        carreraFamiliar: "Family fun run",
+        sinEventos: "New events coming soon.",
 
         // Meses cortos de los eventos
         mesEne: "jan", mesFeb: "feb", mesMar: "mar", mesAbr: "apr",

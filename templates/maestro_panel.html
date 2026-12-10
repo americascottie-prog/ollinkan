@@ -1,0 +1,122 @@
+{# Panel del maestro: solo lo esencial de un maestro (horario de su deporte, avisos y eventos) #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Mi panel{% endblock %}
+
+{% block contenido %}
+<div class="admin-cuerpo">
+    <div class="admin-secciones">
+
+        <div>
+            <h1 class="titulo-pagina">Mi panel</h1>
+            <p class="subtitulo-pagina chico">Hola, {{ maestro.nombre }}. Eres maestro de <strong>{{ deporte.nombre if deporte else maestro.deporte }}</strong>.</p>
+        </div>
+
+        <!-- Mensajes de flash(); los errores salen en rosa -->
+        {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+            <p class="{% if categoria == 'error' %}alerta-error{% else %}alerta-exito{% endif %}" role="status">{{ mensaje }}</p>
+        {% endfor %}
+
+        <!-- ===== Horario de su deporte ===== -->
+        {% if deporte %}
+        <form class="card admin-tarjeta" method="post" action="{{ url_for('maestro_horario') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <h2 class="admin-titulo">Horario de {{ deporte.nombre }}</h2>
+            <div class="maestro-horario">
+                <div class="campo">
+                    <label for="horario">Horario</label>
+                    <input type="text" id="horario" name="horario" value="{{ deporte.horario }}"
+                           placeholder="Ej. Lunes, miércoles y viernes de 17:00 a 19:00" minlength="3" maxlength="150" required>
+                </div>
+                <button class="btn" type="submit">Guardar horario</button>
+            </div>
+        </form>
+        {% endif %}
+
+        <!-- ===== Avisos: publicar y ver los suyos ===== -->
+        <section class="admin-anuncios">
+            <form class="card admin-tarjeta" method="post" action="{{ url_for('maestro_crear_aviso') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <h2 class="admin-titulo">Publicar aviso</h2>
+                <div class="campo">
+                    <label for="titulo">Título</label>
+                    <input type="text" id="titulo" name="titulo" placeholder="Ej. Cambio de horario"
+                           minlength="3" maxlength="80" required>
+                </div>
+                <div class="campo">
+                    <label for="mensaje">Mensaje</label>
+                    <textarea id="mensaje" name="mensaje" rows="4" minlength="10" maxlength="400" required></textarea>
+                </div>
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="tipo">Tipo</label>
+                        <select id="tipo" name="tipo">
+                            {% for nombre in TIPOS_ANUNCIO %}
+                                <option value="{{ nombre }}" {% if datos_anuncio.tipo == nombre %}selected{% endif %}>{{ nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="fecha">Fecha</label>
+                        <input type="date" id="fecha" name="fecha" value="{{ datos_anuncio.fecha }}" required>
+                    </div>
+                </div>
+                <button class="btn btn-ancho" type="submit">Publicar</button>
+            </form>
+
+            <div class="card admin-tarjeta">
+                <h2 class="admin-titulo">Mis avisos</h2>
+                {% for a in avisos %}
+                    <div class="anuncio-fila">
+                        <div>
+                            <span class="etiqueta {{ TIPOS_ANUNCIO.get(a.tipo, TIPOS_ANUNCIO['Aviso']).clase }}">{{ a.tipo }}</span>
+                            <p class="anuncio-fila-titulo"><a href="{{ url_for('aviso_detalle', id_anuncio=a.id) }}">{{ a.titulo }}</a></p>
+                            <p class="muted anuncio-fila-fecha">{{ a.fecha|fecha_es }}</p>
+                        </div>
+                        <div class="anuncio-fila-botones">
+                            <form class="form-eliminar" method="post" action="{{ url_for('maestro_borrar_aviso', id_anuncio=a.id) }}" data-titulo="{{ a.titulo }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn-borde peligro" type="submit">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="muted">Todavía no publicas avisos.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ===== Eventos: crear y ver los suyos ===== -->
+        <section class="admin-anuncios">
+            {% set accion_evento = url_for('maestro_crear_evento') %}
+            {% include "_form_evento.html" %}
+
+            <div class="card admin-tarjeta">
+                <h2 class="admin-titulo">Mis eventos</h2>
+                {% for e in eventos %}
+                    {% set ruta_eliminar = url_for('maestro_borrar_evento', id_evento=e.id) %}
+                    {% include "_evento_fila.html" %}
+                {% else %}
+                    <p class="muted">Todavía no creas eventos.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- <dialog> para confirmar al eliminar (la abre anuncios.js) -->
+        <dialog class="modal" id="modal-eliminar" aria-labelledby="modal-eliminar-titulo" aria-describedby="modal-eliminar-texto">
+            <h2 class="modal-titulo" id="modal-eliminar-titulo">¿Seguro que quieres eliminarlo?</h2>
+            <p class="muted" id="modal-eliminar-texto">Esta acción no se puede deshacer.</p>
+            <p class="modal-anuncio" id="modal-eliminar-anuncio"></p>
+            <div class="modal-botones">
+                <button class="btn-borde" type="button" id="modal-cancelar">Cancelar</button>
+                <button class="btn peligro" type="button" id="modal-confirmar">Eliminar</button>
+            </div>
+        </dialog>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/anuncios.js') }}" defer></script>
+{% endblock %}

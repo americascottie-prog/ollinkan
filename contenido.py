@@ -2,36 +2,18 @@
 # Las fotos que faltan se ven rayadas con su nombre: guárdalas en static/img/ con ESE nombre.
 
 
-# ===== Fotos (todavía pendientes) =====
-
-# Fotos de los equipos (/comunidad, static/img/comunidad/); "deporte" es el slug de datos.py
-FOTOS_COMUNIDAD = [
-    {"archivo": "comunidad/equipo_futbol.jpg",        "titulo": "Equipo de Fútbol",        "deporte": "futbol"},         # 1
-    {"archivo": "comunidad/equipo_basquetbol.jpg",    "titulo": "Equipo de Básquetbol",    "deporte": "basquetbol"},     # 2
-    {"archivo": "comunidad/equipo_voleibol.jpg",      "titulo": "Equipo de Voleibol",      "deporte": "voleibol"},       # 3
-    {"archivo": "comunidad/equipo_tocho_bandera.jpg", "titulo": "Equipo de Tocho bandera", "deporte": "tocho-bandera"},  # 4
-    {"archivo": "comunidad/equipo_natacion.jpg",      "titulo": "Equipo de Natación",      "deporte": "natacion"},       # 5
-    {"archivo": "comunidad/equipo_atletismo.jpg",     "titulo": "Equipo de Atletismo",     "deporte": "atletismo"},      # 6
-    {"archivo": "comunidad/equipo_wushu.jpg",         "titulo": "Equipo de Wushu",         "deporte": "wushu"},          # 7
-    {"archivo": "comunidad/equipo_taekwondo.jpg",     "titulo": "Equipo de Taekwondo",     "deporte": "taekwondo"},      # 8
-    {"archivo": "comunidad/equipo_karate.jpg",        "titulo": "Equipo de Karate",        "deporte": "karate"},         # 9
-    {"archivo": "comunidad/equipo_lima_lama.jpg",     "titulo": "Equipo de Lima Lama",     "deporte": "lima-lama"},      # 10
-    {"archivo": "comunidad/equipo_box.jpg",           "titulo": "Equipo de Box",           "deporte": "box"},            # 11
-]
+# ===== Fotos =====
 
 # Fotos del Deportivo Tepalcates -> página /tepalcates
-# Carpeta: static/img/tepalcates/
+# Carpeta: static/img/tepalcates/ (la primera sale grande, de lado a lado)
 FOTOS_TEPALCATES = [
-    {"archivo": "tepalcates/entrada.jpg",              "titulo": "Entrada del deportivo"},           # 1
-    {"archivo": "tepalcates/vista_general.jpg",        "titulo": "Vista general"},                   # 2
-    {"archivo": "tepalcates/alberca.jpg",              "titulo": "Alberca"},                         # 3
-    {"archivo": "tepalcates/cancha_futbol.jpg",        "titulo": "Cancha de fútbol"},                # 4
-    {"archivo": "tepalcates/canchas_basquetbol.jpg",   "titulo": "Canchas de básquetbol"},           # 5
-    {"archivo": "tepalcates/cancha_voleibol.jpg",      "titulo": "Cancha de voleibol"},              # 6
-    {"archivo": "tepalcates/pista_atletismo.jpg",      "titulo": "Pista de atletismo"},              # 7
-    {"archivo": "tepalcates/area_artes_marciales.jpg", "titulo": "Área de artes marciales"},         # 8
-    {"archivo": "tepalcates/area_box.jpg",             "titulo": "Área de box"},                     # 9
-    {"archivo": "tepalcates/areas_verdes.jpg",         "titulo": "Áreas verdes"},                    # 10
+    {"archivo": "tepalcates/vista_general.jpg",        "titulo": "Vista general"},
+    {"archivo": "tepalcates/alberca.jpg",              "titulo": "Alberca"},
+    {"archivo": "tepalcates/cancha_futbol.jpg",        "titulo": "Cancha de fútbol"},
+    {"archivo": "tepalcates/canchas_basquetbol.jpg",   "titulo": "Canchas de básquetbol"},
+    {"archivo": "tepalcates/pista_atletismo.jpg",      "titulo": "Pista de atletismo"},
+    {"archivo": "tepalcates/area_artes_marciales.jpg", "titulo": "Área de artes marciales"},
+    {"archivo": "tepalcates/areas_verdes.jpg",         "titulo": "Áreas verdes"},
 ]
 
 
@@ -53,22 +35,6 @@ F_MOPRADEF = {
     "cita": "INEGI (2026). Módulo de Práctica Deportiva y Ejercicio Físico (MOPRADEF) 2025. Principales resultados.",
     "url": "https://www.inegi.org.mx/contenidos/programas/mopradef/doc/resultados_mopradef_2025.pdf",
 }
-F_CHEKROUD = {
-    "cita": "Chekroud, S. R. y col. (2018). Association between physical exercise and mental health in 1.2 million individuals in the USA. The Lancet Psychiatry, 5(9), 739-746.",
-    "url": "https://doi.org/10.1016/S2215-0366(18)30227-X",
-}
-F_SINGH = {
-    "cita": "Singh, B. y col. (2023). Effectiveness of physical activity interventions for improving depression, anxiety and distress: an overview of systematic reviews. British Journal of Sports Medicine, 57, 1203-1209.",
-    "url": "https://doi.org/10.1136/bjsports-2022-106195",
-}
-F_SCHUCH = {
-    "cita": "Schuch, F. B. y col. (2018). Physical Activity and Incident Depression: A Meta-Analysis of Prospective Cohort Studies. American Journal of Psychiatry, 175(7), 631-648.",
-    "url": "https://pubmed.ncbi.nlm.nih.gov/29690792/",
-}
-F_OMS_ADOLESCENTES = {
-    "cita": "Organización Mundial de la Salud (2025). Salud mental del adolescente. Nota descriptiva.",
-    "url": "https://www.who.int/es/news-room/fact-sheets/detail/adolescent-mental-health",
-}
 F_ENCODAT = {
     "cita": "Instituto Nacional de Salud Pública y CONASAMA (2025). Encuesta Nacional de Consumo de Drogas, Alcohol y Tabaco (ENCODAT) 2025. Resumen ejecutivo.",
     "url": "https://encuestas.insp.mx/repositorio/encuestas/ENCODAT2025/doctos/informes/251223_ENCODAT__ResumenEjecutivo.pdf",
@@ -86,7 +52,7 @@ F_REYKJAVIK = {
     "url": "https://en.ru.is/news/how-iceland-lowered-teenage-substance-use-by-37",
 }
 
-# Teléfono de ayuda (se muestra en Fortalece tu mente y Previene adicciones)
+# Teléfono de ayuda (se muestra en Previene adicciones)
 AYUDA = {
     "titulo": "¿Necesitas hablar con alguien?",
     "texto": "La Línea de la Vida es gratuita, confidencial y atiende las 24 horas, todos los días: "
@@ -145,58 +111,6 @@ PAGINA_SALUD = {
         ],
     },
     "fuentes": [F_OMS_ACTIVIDAD, F_OMS_DIRECTRICES, F_LEE, F_MOPRADEF],
-}
-
-
-# ===== Página: Fortalece tu mente (/salud-mental) =====
-
-PAGINA_MENTE = {
-    "clave": "mente",
-    "titulo": "Fortalece tu mente",
-    "color": "#B45309",
-    "icono": "estrella.svg",
-    "intro": "El ejercicio no solo cuida tu cuerpo: también baja el estrés y la ansiedad, "
-             "mejora tu ánimo y te ayuda a dormir mejor.",
-    "cifras": [
-        {"numero": "43 %", "texto": "menos días de mala salud mental al mes tuvieron las personas que se ejercitan (1.5 días menos), en un estudio con 1.2 millones de personas.", "fuente": 1},
-        {"numero": "17 %", "texto": "menos probabilidad de desarrollar depresión tienen las personas muy activas, según 49 estudios con 266,939 personas.", "fuente": 3},
-        {"numero": "1 de cada 7", "texto": "adolescentes de 10 a 19 años en el mundo vive con algún problema de salud mental.", "fuente": 4},
-        {"numero": "10 %", "texto": "de los adolescentes de 12 a 17 años en México presentó malestar psicológico en 2025 (13.2 % de las mujeres).", "fuente": 5},
-    ],
-    "beneficios": [
-        {"titulo": "Menos estrés y ansiedad", "texto": "La actividad física reduce los síntomas de ansiedad y de malestar psicológico.", "fuente": 2},
-        {"titulo": "Mejor ánimo", "texto": "Reduce los síntomas de depresión. El efecto es parecido o un poco mayor que el de la terapia psicológica o los medicamentos.", "fuente": 2},
-        {"titulo": "Duermes mejor", "texto": "Las personas activas tienen mejor sueño.", "fuente": 6},
-        {"titulo": "Piensas mejor", "texto": "Mejora la salud cognitiva: atención, memoria y aprendizaje.", "fuente": 6},
-        {"titulo": "Mejor en equipo", "texto": "Los deportes en equipo fueron los que más se relacionaron con menos días malos: 22 % menos.", "fuente": 1},
-        {"titulo": "Más intensidad, más efecto", "texto": "El ejercicio más intenso dio mejores resultados, y los programas cortos (12 semanas o menos) fueron muy efectivos.", "fuente": 2},
-    ],
-    "barras": {
-        "titulo": "¿Qué deporte ayuda más a la mente?",
-        "descripcion": "Cuántos días de mala salud mental menos al mes tuvo cada grupo, comparado con quien no hace ejercicio.",
-        "escala": 25,
-        "filas": [
-            {"etiqueta": "Deportes en equipo", "valor": 22.3},
-            {"etiqueta": "Ciclismo", "valor": 21.6},
-            {"etiqueta": "Ejercicio aeróbico o gimnasio", "valor": 20.1},
-            {"etiqueta": "Tipo de ejercicio con menor efecto (aun así ayudó)", "valor": 11.8},
-        ],
-        "pie": "Todos los tipos de ejercicio se relacionaron con menos días de mala salud mental que no hacer ejercicio.",
-        "fuente": 1,
-    },
-    "recomendaciones": {
-        "titulo": "Para empezar",
-        "lista": [
-            {"texto": "Cualquier tipo de ejercicio ayuda: escoge el que más disfrutes.", "fuente": 1},
-            {"texto": "Prueba un deporte en equipo: fueron los que más se relacionaron con una mejor salud mental.", "fuente": 1},
-            {"texto": "Si puedes, súbele un poco a la intensidad: el ejercicio más intenso dio mejores resultados.", "fuente": 2},
-            {"texto": "Cuida también tu sueño: la adolescencia es clave para crear buenos hábitos de sueño y ejercicio.", "fuente": 4},
-        ],
-    },
-    "nota": "El ejercicio ayuda mucho, pero no sustituye la ayuda profesional. "
-            "Si te sientes mal por varias semanas, habla con alguien de confianza o con un especialista.",
-    "ayuda": AYUDA,
-    "fuentes": [F_CHEKROUD, F_SINGH, F_SCHUCH, F_OMS_ADOLESCENTES, F_ENCODAT, F_OMS_ACTIVIDAD],
 }
 
 
@@ -263,16 +177,7 @@ PAGINA_PREVENCION = {
 }
 
 
-# ===== Galerías: Conoce la comunidad y Conoce el Tepalcates =====
-
-PAGINA_COMUNIDAD = {
-    "titulo": "Conoce la comunidad",
-    "color": "#1D5FD6",
-    "icono": "comunidad.svg",
-    "intro": "Estos son los equipos que entrenan en el Deportivo Tepalcates. "
-             "Toca una foto para conocer su deporte, sus horarios y cómo inscribirte.",
-    "fotos": FOTOS_COMUNIDAD,
-}
+# ===== Galería: Conoce el Tepalcates =====
 
 PAGINA_TEPALCATES = {
     "titulo": "Conoce el Tepalcates",
@@ -280,10 +185,12 @@ PAGINA_TEPALCATES = {
     "icono": "ubicacion.svg",
     "intro": "Un espacio público para crecer, compartir y lograr más, en Tepalcates, Chimalhuacán.",
     "datos": [
-        {"etiqueta": "Dirección", "valor": "[POR CONFIRMAR]"},
+        {"etiqueta": "Dirección", "valor": "Av. Arenal s/n (esquina con Calle Cajetito / Calle Comalito), "
+                                         "colonia Nueva Tepalcate, C.P. 56334 / 56335, "
+                                         "Chimalhuacán, Estado de México"},
         {"etiqueta": "Horario", "valor": "Abierto de lunes a viernes y sábados"},
-        {"etiqueta": "Disciplinas", "valor": "11 deportes"},
-        {"etiqueta": "Costo", "valor": "[POR CONFIRMAR]"},
+        # "numero": antes del valor va cuántos deportes hay (lo pone la plantilla)
+        {"etiqueta": "Disciplinas", "valor": "deportes", "numero": True},
     ],
     "fotos": FOTOS_TEPALCATES,
 }

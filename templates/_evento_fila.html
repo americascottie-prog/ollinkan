@@ -1,0 +1,14 @@
+{# Un evento en la lista del panel, con su botón Eliminar.
+   e es el evento y ruta_eliminar la dirección para borrarlo #}
+<div class="anuncio-fila">
+    <div>
+        <p class="anuncio-fila-titulo">{{ e.nombre }}</p>
+        <p class="muted anuncio-fila-fecha">{{ e.fecha|fecha_es }} · {{ e.hora }}</p>
+    </div>
+    <div class="anuncio-fila-botones">
+        <form class="form-eliminar" method="post" action="{{ ruta_eliminar }}" data-titulo="{{ e.nombre }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn-borde peligro" type="submit">Eliminar</button>
+        </form>
+    </div>
+</div>

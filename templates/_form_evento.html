@@ -1,0 +1,23 @@
+{# Formulario "Crear evento": lo usan el panel del admin y el del maestro.
+   accion_evento es la ruta a donde se envía #}
+<form class="card admin-tarjeta" method="post" action="{{ accion_evento }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="admin-titulo">Crear evento</h2>
+
+    <div class="campo">
+        <label for="evento-nombre">Nombre del evento</label>
+        <input type="text" id="evento-nombre" name="nombre" placeholder="Ej. Torneo interno de fútbol"
+               minlength="3" maxlength="60" required>
+    </div>
+    <div class="fila-campos">
+        <div class="campo">
+            <label for="evento-fecha">Fecha</label>
+            <input type="date" id="evento-fecha" name="fecha" required>
+        </div>
+        <div class="campo">
+            <label for="evento-hora">Hora</label>
+            <input type="time" id="evento-hora" name="hora" required>
+        </div>
+    </div>
+    <button class="btn btn-ancho" type="submit">Crear evento</button>
+</form>

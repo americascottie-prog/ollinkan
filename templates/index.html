@@ -26,8 +26,8 @@
 
         <!-- Columna 3: foto del deportivo con el recuadro de palabras -->
         <div class="portada-foto">
-            {% if existe_imagen('banner.jpg') %}
-                <img src="{{ url_for('static', filename='img/banner.jpg') }}" alt="Deportivo Tepalcates">
+            {% if existe_imagen('tepalcate.webp') %}
+                <img src="{{ url_for('static', filename='img/tepalcate.webp') }}" alt="Pista de atletismo y canchas de la Unidad Deportiva El Tepalcate">
             {% else %}
                 <!-- Si todavía no hay foto, mostramos un recuadro rayado -->
                 <div class="relleno" data-texto="portadaFoto">Foto: alberca o cancha del Deportivo Tepalcates</div>
@@ -50,13 +50,14 @@
 
     <!-- Columna izquierda -->
     <div>
-        <!-- Las 6 tarjetas de color (de app.py) -->
+        <!-- Las 4 tarjetas de color (de app.py) -->
         <div class="tarjetas-color">
             {% for t in tarjetas %}
                 <a class="tarjeta-color" href="{{ url_for(t.enlace) }}" style="background-color: {{ t.color }};">
                     <img class="tarjeta-icono" src="{{ url_for('static', filename='img/iconos/' + t.icono) }}" alt="">
                     <h3 class="tarjeta-titulo" data-texto="{{ t.clave }}Titulo">{{ t.titulo }}</h3>
-                    <p class="tarjeta-frase" data-texto="{{ t.clave }}Frase">{{ t.frase }}</p>
+                    <!-- "numero": la frase empieza con cuántos deportes hay (el número no se traduce) -->
+                    <p class="tarjeta-frase">{% if t.numero %}{{ total_deportes }} {% endif %}<span data-texto="{{ t.clave }}Frase">{{ t.frase }}</span></p>
                     <!-- Círculo blanco con flecha -->
                     <span class="tarjeta-flecha">→</span>
                 </a>
@@ -110,10 +111,13 @@
                         <span class="evento-mes" data-texto="mes{{ e.mes|capitalize }}">{{ e.mes }}</span>
                     </div>
                     <div>
-                        <p class="evento-nombre" data-texto="{{ e.clave }}">{{ e.nombre }}</p>
+                        <!-- El nombre lo escribe el admin o un maestro: no se traduce -->
+                        <p class="evento-nombre">{{ e.nombre }}</p>
                         <p class="evento-lugar muted">Deportivo Tepalcates · {{ e.hora }}</p>
                     </div>
                 </div>
+            {% else %}
+                <p class="muted" data-texto="sinEventos">Pronto publicaremos nuevos eventos.</p>
             {% endfor %}
         </div>
 

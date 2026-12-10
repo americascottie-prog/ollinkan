@@ -1,32 +1,41 @@
-{# Detalle de un deporte: copia de bocetos/3; sirve para los 11 (datos.py) #}
+{# Detalle de un deporte: bocetos/3, pero con la foto como banner a lo ancho (pedido del usuario); sirve para los 11 (datos.py) #}
 {% extends "base.html" %}
 
 {% block titulo %}Ollinkan - {{ deporte.nombre }}{% endblock %}
 
 {% block contenido %}
 
-<div class="contenedor angosto">
-
-    <!-- Migas: dónde estamos -->
-    <p class="migas">
-        <a href="{{ url_for('deportes') }}">Deportes</a> / {{ deporte.nombre }}
-    </p>
-
-    <!-- Foto grande -->
+<!-- Banner: la foto cubre todo el ancho y se funde hacia abajo con el fondo.
+     Va fuera del contenedor para que llegue de lado a lado de la pantalla. -->
+<section class="detalle-banner">
     {% if existe_imagen(deporte.imagen) %}
-        <img class="detalle-foto" src="{{ url_for('static', filename='img/' + deporte.imagen) }}" alt="{{ deporte.nombre }}">
+        <img class="detalle-banner-foto" src="{{ url_for('static', filename='img/' + deporte.imagen) }}" alt="{{ deporte.nombre }}">
     {% else %}
-        <div class="detalle-foto relleno">Foto grande: {{ deporte.nombre }} en el Deportivo Tepalcates</div>
+        <div class="detalle-banner-foto relleno">Foto grande: {{ deporte.nombre }} en el Deportivo Tepalcates</div>
     {% endif %}
+
+    <!-- Migas y título encima de la parte oscura de la foto -->
+    <div class="contenedor angosto detalle-banner-texto">
+        <p class="migas">
+            <a href="{{ url_for('deportes') }}">Deportes</a> / {{ deporte.nombre }}
+        </p>
+        <div class="detalle-encabezado">
+            <h1 class="titulo-pagina">{{ deporte.nombre }}</h1>
+            <span class="etiqueta">{{ deporte.categoria }}</span>
+        </div>
+        <!-- Crédito: solo si la foto viene de otro lugar (datos.py, "credito_foto") -->
+        {% if deporte.credito_foto and existe_imagen(deporte.imagen) %}
+            <p class="credito-foto">{{ deporte.credito_foto }}</p>
+        {% endif %}
+    </div>
+</section>
+
+<div class="contenedor angosto">
 
     <div class="detalle-columnas">
 
         <!-- Columna izquierda: información -->
         <div>
-            <div class="detalle-encabezado">
-                <h1 class="titulo-pagina">{{ deporte.nombre }}</h1>
-                <span class="etiqueta">{{ deporte.categoria }}</span>
-            </div>
             <p class="detalle-descripcion">{{ deporte.descripcion_larga }}</p>
 
             <!-- Lista de beneficios -->

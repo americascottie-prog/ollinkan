@@ -394,11 +394,50 @@ h1, h2, h3, h4 {
 
 /* ===== Detalle de un deporte ===== */
 
-.detalle-foto {
+/* Banner: la foto cubre todo el ancho de la pantalla */
+.detalle-banner {
+    position: relative;         /* para acomodar la foto y el texto encima */
+    height: 62vh;               /* 62 % del alto de la pantalla */
+    min-height: 360px;
+    max-height: 600px;
+    overflow: hidden;
+}
+
+.detalle-banner-foto {
+    position: absolute;
+    inset: 0;                   /* ocupa todo el banner */
     width: 100%;
-    height: 320px;
-    border-radius: 18px;
-    object-fit: cover;
+    height: 100%;
+    object-fit: cover;          /* llena el rectángulo sin deformar la foto */
+}
+
+/* Capa encima de la foto: transparente arriba y del color del fondo abajo,
+   así la foto "se funde" con la página */
+.detalle-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 35%, var(--fondo) 100%);
+    pointer-events: none;       /* no estorba al dar clic en las migas */
+}
+
+/* Migas y título abajo, encima de la parte oscura */
+.detalle-banner-texto {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;                 /* por encima de la capa oscura */
+    padding-bottom: 8px;
+}
+
+.detalle-banner-texto .migas { margin-bottom: 8px; color: var(--texto); }
+
+/* Crédito de una foto prestada: letra chiquita debajo del título */
+.credito-foto {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--texto-2);
 }
 
 .detalle-columnas {
@@ -406,7 +445,6 @@ h1, h2, h3, h4 {
     grid-template-columns: minmax(0, 1fr) 340px;
     gap: 32px;
     align-items: start;
-    margin-top: 28px;
 }
 
 .detalle-encabezado {
@@ -1485,7 +1523,8 @@ a.aviso-mini:hover {
 
 .aviso-mensaje-exito { margin-bottom: 20px; }
 
-.form-anuncio textarea {
+/* Cajas de texto grandes (anuncios, deportes) */
+.campo textarea {
     width: 100%;
     padding: 12px 15px;
     border: 1px solid #3A3A72;
@@ -1497,13 +1536,108 @@ a.aviso-mini:hover {
     resize: vertical;
 }
 
-.form-anuncio textarea:focus {
+.campo textarea:focus {
     outline: none;
     border-color: var(--cian);
 }
 
 /* Campo con error: borde rosa */
 .campo [aria-invalid="true"] { border-color: var(--rosa); }
+
+/* ===== Panel: deportes, eventos y maestros ===== */
+
+/* Texto solo para lectores de pantalla (no se ve, pero se lee) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* Botones para saltar a cada sección del panel */
+.admin-atajos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Lista de deportes: dos columnas de filas */
+.admin-deportes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.admin-deporte {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #1E1B47;
+}
+
+.admin-deporte-foto {
+    flex-shrink: 0;
+    width: 84px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+    font-size: 12px;
+}
+
+.admin-deporte-datos { flex: 1; min-width: 0; }
+
+.admin-deporte .anuncio-fila-botones { flex-shrink: 0; }
+
+/* Formulario de permiso: rol, deporte y botón en una fila */
+.form-rol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.form-rol select {
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid #3A3A72;
+    border-radius: 10px;
+    background-color: #0E0E2C;
+    color: var(--texto);
+    font-family: "Barlow", Arial, sans-serif;
+    font-size: 15px;
+}
+
+/* Formulario de un deporte: foto actual junto al campo para cambiarla */
+.foto-actual {
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.campo input[type="file"] {
+    height: auto;
+    padding: 10px 15px;
+}
+
+/* Panel del maestro: el horario de su deporte arriba */
+.maestro-horario {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.maestro-horario .campo {
+    flex: 1;
+    min-width: 240px;
+    margin-bottom: 0;
+}
 
 /* Debajo de cada campo: el error a la izquierda y el contador a la derecha */
 .campo-pie {
@@ -1642,6 +1776,8 @@ a.aviso-mini:hover {
 
 @media (max-width: 1100px) {
     .admin-anuncios { grid-template-columns: minmax(0, 1fr); }
+
+    .admin-deportes { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {
@@ -2117,6 +2253,9 @@ a.aviso-mini:hover {
 
 .galeria-dato { padding: 18px 20px; }
 
+/* La dirección es larga: ocupa el lugar de dos datos */
+.galeria-dato:first-child { grid-column: span 2; }
+
 .galeria-dato dt {
     font-size: 13px;
     font-weight: 700;
@@ -2140,21 +2279,12 @@ a.aviso-mini:hover {
     margin: 0;
     padding: 0;
     overflow: hidden;
-    transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.galeria-enlace {
-    display: block;
-    color: var(--texto);
-}
-
-.galeria-enlace:hover { color: var(--texto); }
-
-/* Las fotos de los equipos crecen un poco con el mouse */
-.galeria-foto:has(.galeria-enlace):hover {
-    transform: translateY(-4px);
-    border-color: var(--color-pagina);
-}
+/* La primera foto (vista general) va de lado a lado y más bajita;
+   así las otras 6 quedan parejas: 3 y 3 (o 2, 2 y 2 en tableta) */
+.galeria-foto:first-child { grid-column: 1 / -1; }
+.galeria-foto:first-child .galeria-imagen { aspect-ratio: 21 / 9; }
 
 .galeria-imagen {
     display: flex;
@@ -2186,8 +2316,6 @@ a.aviso-mini:hover {
     font-size: 17px;
 }
 
-.galeria-flecha { color: var(--color-pagina); }
-
 /* Pantallas medianas */
 @media (max-width: 1100px) {
     .info-cifras,
@@ -2217,6 +2345,8 @@ a.aviso-mini:hover {
     .info-beneficios,
     .galeria,
     .galeria-datos { grid-template-columns: minmax(0, 1fr); }
+
+    .galeria-dato:first-child { grid-column: auto; }
 
     .info-subtitulo { font-size: 32px; }
 
@@ -2361,17 +2491,18 @@ a.aviso-mini:hover {
     align-items: start;
 }
 
-/* Cuadrícula de 6 tarjetas de color */
+/* Cuadrícula de 4 tarjetas de color: 2 por fila, más grandes,
+   ocupan el mismo espacio que antes ocupaban 6 */
 .tarjetas-color {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 18px;
 }
 
 .tarjeta-color {
     position: relative;       /* para colocar la flecha abajo a la derecha */
-    min-height: 180px;
-    padding: 22px;
+    min-height: 200px;
+    padding: 28px;
     border-radius: 18px;
     color: #FFFFFF;
 }
@@ -2382,8 +2513,8 @@ a.aviso-mini:hover {
 }
 
 .tarjeta-icono {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
 }
 
 /* Los títulos de las tarjetas van en Barlow normal, como en el boceto */
@@ -2392,14 +2523,14 @@ a.aviso-mini:hover {
     font-family: "Barlow", Arial, sans-serif;
     font-style: normal;
     font-weight: 700;
-    font-size: 24px;
+    font-size: 30px;
     text-transform: none;
 }
 
 .tarjeta-frase {
     margin: 0;
     padding-right: 44px;      /* deja espacio para la flecha */
-    font-size: 15px;
+    font-size: 17px;
 }
 
 /* Círculo blanco con flecha */
@@ -2609,7 +2740,7 @@ a.aviso-mini:hover {
 
     .cuadricula-deportes { grid-template-columns: minmax(0, 1fr); }
 
-    .detalle-foto { height: 220px; }
+    .detalle-banner { height: 45vh; min-height: 280px; }
 
     /* Test en celular: título más chico y una opción por fila */
     .titulo-pagina.grande { font-size: 52px; }

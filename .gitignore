@@ -15,3 +15,11 @@ reporte_capturas/
 # Configuración de las herramientas del editor (no es parte del proyecto)
 .claude/
 .impeccable/
+
+# Ollinkan.exe: se crea con crear_exe.bat (no se sube; se entrega en .zip)
+build/
+dist/
+*.spec
+
+# Carpeta de entrega para la maestra (se arma aparte; tiene el .zip y copias)
+Entrega_Ollinkan/

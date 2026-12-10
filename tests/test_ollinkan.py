@@ -8,6 +8,7 @@
 # Las pruebas NO tocan la base de datos real (instance/ollinkan.db):
 # cada prueba usa una base nueva y vacía en una carpeta temporal.
 
+import io
 import os
 import re
 import shutil
@@ -97,8 +98,8 @@ class PruebasPaginas(PruebaBase):
 
     def test_paginas_publicas_abren(self):
         for url in ["/", "/deportes", "/deportes/natacion", "/deportes/natacion/requisitos",
-                    "/tu-deporte", "/avisos", "/salud", "/salud-mental",
-                    "/prevencion", "/comunidad", "/tepalcates", "/login", "/registro"]:
+                    "/tu-deporte", "/avisos", "/salud",
+                    "/prevencion", "/tepalcates", "/login", "/registro"]:
             with self.subTest(url=url):
                 self.assertEqual(self.cliente.get(url).status_code, 200)
 
@@ -117,6 +118,12 @@ class PruebasPaginas(PruebaBase):
 
     def test_deporte_que_no_existe_da_404(self):
         self.assertEqual(self.cliente.get("/deportes/patinaje").status_code, 404)
+
+    def test_credito_solo_en_fotos_prestadas(self):
+        # La foto de Lima Lama viene de Wikimedia Commons y debe decir de quién es;
+        # la de Natación es del deportivo y no lleva crédito
+        self.assertIn('class="credito-foto"', self.html("/deportes/lima-lama"))
+        self.assertNotIn('class="credito-foto"', self.html("/deportes/natacion"))
 
 
 # ==========================================
@@ -389,3 +396,223 @@ class PruebasAnuncios(PruebaBase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+# ==========================================
+# 7. Deportes en la base de datos (panel del admin)
+# ==========================================
+
+# Una foto PNG mínima (1 x 1 píxel), para probar que se pueda subir
+PNG_CHIQUITO = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+                b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc\xf8\x0f"
+                b"\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82")
+
+
+class PruebasDeportes(PruebaBase):
+
+    def setUp(self):
+        super().setUp()
+        self.iniciar_sesion()
+
+    def datos_deporte(self, **cambios):
+        datos = {
+            "csrf_token": self.token("/admin/deportes/nuevo"),
+            "nombre": "Ajedrez Rápido",
+            "categoria": "Individual",
+            "descripcion": "Juego de estrategia para entrenar la mente.",
+            "descripcion_larga": "Partidas rápidas que entrenan la concentración y la paciencia.",
+            "beneficios": "Mejora tu concentración.\nAprendes a planear.",
+            "horario": "", "edades": "", "que_llevar": "", "reglas": "", "credito_foto": "",
+        }
+        datos.update(cambios)
+        return datos
+
+    def test_los_11_deportes_estan_en_la_base(self):
+        self.assertEqual(len(database.obtener_deportes()), len(DEPORTES))
+
+    def test_agregar_deporte(self):
+        respuesta = self.cliente.post("/admin/deportes/nuevo", data=self.datos_deporte())
+        self.assertEqual(respuesta.status_code, 302)
+        deporte = database.buscar_deporte("ajedrez-rapido")
+        self.assertEqual(deporte["nombre"], "Ajedrez Rápido")
+        self.assertEqual(deporte["beneficios"], ["Mejora tu concentración.", "Aprendes a planear."])
+        # Lo que se dejó vacío dice [POR CONFIRMAR]
+        self.assertEqual(deporte["horario"], "[POR CONFIRMAR]")
+        self.assertIn("Ajedrez Rápido", self.html("/deportes"))
+
+    def test_nombre_repetido_no_se_agrega(self):
+        respuesta = self.cliente.post("/admin/deportes/nuevo", data=self.datos_deporte(nombre="Natación"))
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(len(database.obtener_deportes()), len(DEPORTES))
+
+    def test_editar_deporte_conserva_los_iconos(self):
+        datos = self.datos_deporte(nombre="Natación", categoria="Individual",
+                                   que_llevar="Traje de baño\nCandado")
+        datos["csrf_token"] = self.token("/admin/deportes/natacion/editar")
+        respuesta = self.cliente.post("/admin/deportes/natacion/editar", data=datos)
+        self.assertEqual(respuesta.status_code, 302)
+        deporte = database.buscar_deporte("natacion")
+        self.assertEqual(deporte["descripcion"], "Juego de estrategia para entrenar la mente.")
+        # "Traje de baño" ya existía: conserva su icono; "Candado" es nuevo: lleva la palomita
+        self.assertEqual(deporte["que_llevar"], [
+            {"nombre": "Traje de baño", "icono": "traje.svg"},
+            {"nombre": "Candado", "icono": "palomita.svg"},
+        ])
+
+    def test_eliminar_deporte(self):
+        respuesta = self.cliente.post("/admin/deportes/box/eliminar",
+                                      data={"csrf_token": self.token("/admin")})
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIsNone(database.buscar_deporte("box"))
+        self.assertEqual(self.cliente.get("/deportes/box").status_code, 404)
+        # El test "Tu deporte" sigue funcionando sin ese deporte
+        self.assertEqual(self.cliente.get("/tu-deporte").status_code, 200)
+
+    def test_subir_foto(self):
+        # Guardamos la foto en una carpeta temporal para no tocar static/img
+        carpeta_static = app.static_folder
+        app.static_folder = tempfile.mkdtemp(prefix="ollinkan_static_", dir=CARPETA_TEMPORAL)
+        os.makedirs(os.path.join(app.static_folder, "img", "deportes"))
+        try:
+            datos = self.datos_deporte()
+            datos["foto"] = (io.BytesIO(PNG_CHIQUITO), "mi foto.png")
+            respuesta = self.cliente.post("/admin/deportes/nuevo", data=datos,
+                                          content_type="multipart/form-data")
+            self.assertEqual(respuesta.status_code, 302)
+            self.assertEqual(database.buscar_deporte("ajedrez-rapido")["imagen"], "deportes/ajedrez-rapido.png")
+            self.assertTrue(os.path.exists(os.path.join(app.static_folder, "img", "deportes", "ajedrez-rapido.png")))
+        finally:
+            app.static_folder = carpeta_static
+
+    def test_un_archivo_que_no_es_foto_se_rechaza(self):
+        datos = self.datos_deporte()
+        datos["foto"] = (io.BytesIO(b"esto no es una foto"), "virus.jpg")
+        respuesta = self.cliente.post("/admin/deportes/nuevo", data=datos,
+                                      content_type="multipart/form-data")
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertIsNone(database.buscar_deporte("ajedrez-rapido"))
+
+    def test_una_cuenta_normal_no_puede_agregar_deportes(self):
+        self.cliente.get("/logout")
+        self.registrar()
+        respuesta = self.cliente.get("/admin/deportes/nuevo")
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn("/login", respuesta.headers["Location"])
+
+
+# ==========================================
+# 8. Eventos del Inicio
+# ==========================================
+
+class PruebasEventos(PruebaBase):
+
+    def test_el_admin_crea_un_evento_y_sale_en_el_inicio(self):
+        self.iniciar_sesion()
+        respuesta = self.cliente.post("/admin/eventos/crear", data={
+            "csrf_token": self.token("/admin"),
+            "nombre": "Torneo de voleibol", "fecha": "2099-11-08", "hora": "10:00",
+        })
+        self.assertEqual(respuesta.status_code, 302)
+        html = self.html("/")
+        self.assertIn("Torneo de voleibol", html)
+        self.assertIn("10:00 h", html)
+
+    def test_los_eventos_pasados_no_salen(self):
+        database.guardar_evento("Evento viejo", "2000-01-01", "09:00")
+        self.assertNotIn("Evento viejo", self.html("/"))
+
+    def test_evento_con_fecha_mala_no_se_guarda(self):
+        self.iniciar_sesion()
+        self.cliente.post("/admin/eventos/crear", data={
+            "csrf_token": self.token("/admin"),
+            "nombre": "Torneo", "fecha": "2099-02-30", "hora": "10:00",
+        })
+        self.assertEqual(database.obtener_eventos(), [])
+
+
+# ==========================================
+# 9. Maestros: el admin da el permiso; el maestro solo hace lo esencial
+# ==========================================
+
+class PruebasMaestros(PruebaBase):
+
+    def setUp(self):
+        super().setUp()
+        # Ana crea su cuenta y el admin la hace maestra de Karate
+        self.registrar()
+        self.id_ana = database.buscar_usuario("ana@correo.com")["id"]
+        self.cliente.get("/logout")
+        self.iniciar_sesion()
+        self.cliente.post("/admin/usuarios/%d/rol" % self.id_ana, data={
+            "csrf_token": self.token("/admin"), "rol": "maestro", "deporte": "karate",
+        })
+        self.cliente.get("/logout")
+        # Ana entra con su correo
+        self.cliente.post("/login", data={
+            "csrf_token": self.token("/login"),
+            "correo": "ana@correo.com", "password": "contrasena123",
+        })
+
+    def test_el_maestro_ve_su_panel(self):
+        self.assertIn("Mi panel", self.html("/"))
+        self.assertEqual(self.cliente.get("/maestro").status_code, 200)
+
+    def test_el_maestro_cambia_el_horario_de_su_deporte(self):
+        self.cliente.post("/maestro/horario", data={
+            "csrf_token": self.token("/maestro"),
+            "horario": "Martes y jueves de 17:00 a 19:00",
+            "slug": "natacion",       # aunque lo intente, solo cambia SU deporte
+        })
+        self.assertEqual(database.buscar_deporte("karate")["horario"], "Martes y jueves de 17:00 a 19:00")
+        self.assertEqual(database.buscar_deporte("natacion")["horario"], "[POR CONFIRMAR]")
+
+    def test_el_maestro_publica_un_aviso(self):
+        datos = dict(ANUNCIO_VALIDO)
+        datos["csrf_token"] = self.token("/maestro")
+        respuesta = self.cliente.post("/maestro/avisos/crear", data=datos)
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(len(database.anuncios_de_autor(self.id_ana)), 1)
+
+    def test_el_maestro_crea_un_evento(self):
+        self.cliente.post("/maestro/eventos/crear", data={
+            "csrf_token": self.token("/maestro"),
+            "nombre": "Exhibición de karate", "fecha": "2099-11-15", "hora": "12:00",
+        })
+        self.assertEqual(len(database.obtener_eventos(self.id_ana)), 1)
+
+    def test_el_maestro_no_borra_avisos_de_otros(self):
+        id_admin = database.guardar_anuncio("Aviso del admin", "Este aviso lo publicó el admin.", "Aviso", "2026-09-18")
+        respuesta = self.cliente.post("/maestro/avisos/%d/eliminar" % id_admin,
+                                      data={"csrf_token": self.token("/maestro")})
+        self.assertEqual(respuesta.status_code, 404)
+        self.assertIsNotNone(database.buscar_anuncio(id_admin))
+
+    def test_el_maestro_no_entra_al_panel_del_admin(self):
+        self.assertEqual(self.cliente.get("/admin").status_code, 302)
+        self.assertEqual(self.cliente.get("/admin/deportes/karate/editar").status_code, 302)
+
+    def test_si_le_quitan_el_permiso_ya_no_entra(self):
+        database.cambiar_rol(self.id_ana, "usuario", None)
+        self.assertEqual(self.cliente.get("/maestro").status_code, 302)
+
+    def test_una_cuenta_normal_no_entra_al_panel_del_maestro(self):
+        self.cliente.get("/logout")
+        self.registrar(correo="beto@correo.com")
+        self.assertEqual(self.cliente.get("/maestro").status_code, 302)
+
+
+# ==========================================
+# 10. El número de deportes sigue a la base de datos
+# ==========================================
+
+class PruebasTotalDeportes(PruebaBase):
+
+    def test_contar_deportes(self):
+        self.assertEqual(database.contar_deportes(), len(DEPORTES))
+
+    def test_el_numero_cambia_al_borrar_un_deporte(self):
+        database.eliminar_deporte("box")
+        total = len(DEPORTES) - 1
+        self.assertIn("Las %d disciplinas" % total, self.html("/deportes"))
+        self.assertIn("%d deportes" % total, self.html("/tepalcates"))
+        self.assertIn("%d <span" % total, self.html("/"))

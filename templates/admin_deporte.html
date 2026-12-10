@@ -1,0 +1,118 @@
+{# Agregar o editar un deporte (panel del admin). Si deporte es None, es uno nuevo #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - {% if deporte %}Editar {{ deporte.nombre }}{% else %}Agregar deporte{% endif %}{% endblock %}
+
+{% block contenido %}
+<div class="admin-cuerpo">
+
+    <p class="migas"><a href="{{ url_for('admin_panel') }}#deportes">Panel</a> / {% if deporte %}Editar {{ deporte.nombre }}{% else %}Agregar deporte{% endif %}</p>
+
+    <!-- enctype="multipart/form-data": hace falta para poder mandar la foto -->
+    <form class="card admin-tarjeta" method="post" enctype="multipart/form-data"
+          action="{% if deporte %}{{ url_for('editar_deporte', slug=deporte.slug) }}{% else %}{{ url_for('nuevo_deporte') }}{% endif %}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h1 class="admin-titulo">{% if deporte %}Editar {{ deporte.nombre }}{% else %}Agregar deporte{% endif %}</h1>
+        <p class="muted admin-subtitulo">Lo que dejes vacío en horario, edades, qué llevar y reglas dirá "[POR CONFIRMAR]".</p>
+        <br>
+
+        {% if errores %}
+            <div class="alerta-error" role="alert">Revisa los campos marcados en rosa.</div>
+        {% endif %}
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" value="{{ datos.nombre }}" maxlength="40" required
+                       {% if errores.nombre %}aria-invalid="true"{% endif %}>
+                {% if deporte %}<p class="nota-campo muted">La dirección se queda igual: /deportes/{{ deporte.slug }}</p>{% endif %}
+                <p class="error-campo">{{ errores.nombre or '' }}</p>
+            </div>
+            <div class="campo">
+                <label for="categoria">Categoría</label>
+                <select id="categoria" name="categoria" {% if errores.categoria %}aria-invalid="true"{% endif %}>
+                    {% for c in categorias %}
+                        <option value="{{ c }}" {% if datos.categoria == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+                <p class="error-campo">{{ errores.categoria or '' }}</p>
+            </div>
+        </div>
+
+        <div class="campo">
+            <label for="descripcion">Descripción corta (sale en la tarjeta de Deportes)</label>
+            <input type="text" id="descripcion" name="descripcion" value="{{ datos.descripcion }}" maxlength="120" required
+                   {% if errores.descripcion %}aria-invalid="true"{% endif %}>
+            <p class="error-campo">{{ errores.descripcion or '' }}</p>
+        </div>
+
+        <div class="campo">
+            <label for="descripcion_larga">Descripción completa</label>
+            <textarea id="descripcion_larga" name="descripcion_larga" rows="3" maxlength="600" required
+                      {% if errores.descripcion_larga %}aria-invalid="true"{% endif %}>{{ datos.descripcion_larga }}</textarea>
+            <p class="error-campo">{{ errores.descripcion_larga or '' }}</p>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="horario">Horario</label>
+                <input type="text" id="horario" name="horario" value="{{ datos.horario }}" maxlength="150"
+                       {% if errores.horario %}aria-invalid="true"{% endif %}>
+                <p class="error-campo">{{ errores.horario or '' }}</p>
+            </div>
+            <div class="campo">
+                <label for="edades">Edades</label>
+                <input type="text" id="edades" name="edades" value="{{ datos.edades }}" maxlength="150"
+                       {% if errores.edades %}aria-invalid="true"{% endif %}>
+                <p class="error-campo">{{ errores.edades or '' }}</p>
+            </div>
+        </div>
+
+        <div class="campo">
+            <label for="beneficios">Beneficios (uno por renglón)</label>
+            <textarea id="beneficios" name="beneficios" rows="4" maxlength="800"
+                      {% if errores.beneficios %}aria-invalid="true"{% endif %}>{{ datos.beneficios }}</textarea>
+            <p class="error-campo">{{ errores.beneficios or '' }}</p>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="que_llevar">Qué llevar (una cosa por renglón)</label>
+                <textarea id="que_llevar" name="que_llevar" rows="4" maxlength="800"
+                          {% if errores.que_llevar %}aria-invalid="true"{% endif %}>{{ datos.que_llevar }}</textarea>
+                <p class="error-campo">{{ errores.que_llevar or '' }}</p>
+            </div>
+            <div class="campo">
+                <label for="reglas">Reglas (una por renglón)</label>
+                <textarea id="reglas" name="reglas" rows="4" maxlength="800"
+                          {% if errores.reglas %}aria-invalid="true"{% endif %}>{{ datos.reglas }}</textarea>
+                <p class="error-campo">{{ errores.reglas or '' }}</p>
+            </div>
+        </div>
+
+        <!-- Foto: si no se elige una, se queda la que ya tenía -->
+        <div class="campo">
+            <label for="foto">Foto (JPG, PNG o WEBP, máximo 5 MB)</label>
+            {% if deporte and existe_imagen(deporte.imagen) %}
+                <img class="foto-actual" src="{{ url_for('static', filename='img/' + deporte.imagen) }}" alt="Foto actual de {{ deporte.nombre }}">
+                <p class="nota-campo muted">Elige otra solo si quieres cambiarla.</p>
+            {% endif %}
+            <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp"
+                   {% if errores.foto %}aria-invalid="true"{% endif %}>
+            <p class="error-campo">{{ errores.foto or '' }}</p>
+        </div>
+
+        <div class="campo">
+            <label for="credito_foto">Crédito de la foto (solo si no es del Tepalcates)</label>
+            <input type="text" id="credito_foto" name="credito_foto" value="{{ datos.credito_foto }}" maxlength="150"
+                   placeholder="Ej. Foto: Wotancito, CC BY-SA 4.0, Wikimedia Commons"
+                   {% if errores.credito_foto %}aria-invalid="true"{% endif %}>
+            <p class="error-campo">{{ errores.credito_foto or '' }}</p>
+        </div>
+
+        <button class="btn btn-ancho" type="submit">{% if deporte %}Guardar cambios{% else %}Agregar deporte{% endif %}</button>
+        <a class="enlace-fuerte chico cancelar-edicion" href="{{ url_for('admin_panel') }}#deportes">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

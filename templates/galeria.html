@@ -1,4 +1,4 @@
-{# Galerías de la comunidad y del Tepalcates (sin boceto); la foto que falta se ve rayada con su nombre #}
+{# Galería de Conoce el Tepalcates (sin boceto); la foto que falta se ve rayada con su nombre #}
 {% extends "base.html" %}
 
 {% block titulo %}Ollinkan - {{ pagina.titulo }}{% endblock %}
@@ -17,13 +17,13 @@
 
 <div class="contenedor angosto info-pagina" style="--color-pagina: {{ pagina.color }};">
 
-    <!-- Datos del lugar (solo en Conoce el Tepalcates) -->
+    <!-- Datos del lugar -->
     {% if pagina.datos %}
         <dl class="galeria-datos">
             {% for d in pagina.datos %}
                 <div class="card galeria-dato">
                     <dt class="muted">{{ d.etiqueta }}</dt>
-                    <dd>{{ d.valor }}</dd>
+                    <dd>{% if d.numero %}{{ total_deportes }} {% endif %}{{ d.valor }}</dd>
                 </div>
             {% endfor %}
         </dl>
@@ -33,9 +33,6 @@
     <div class="galeria">
         {% for f in pagina.fotos %}
             <figure class="card galeria-foto">
-                <!-- Si la foto es de un equipo, toda la tarjeta lleva a su deporte -->
-                {% if f.deporte %}<a class="galeria-enlace" href="{{ url_for('detalle_deporte', slug=f.deporte) }}">{% endif %}
-
                 {% if existe_imagen(f.archivo) %}
                     <img class="galeria-imagen" src="{{ url_for('static', filename='img/' + f.archivo) }}" alt="{{ f.titulo }}" loading="lazy">
                 {% else %}
@@ -45,19 +42,14 @@
                     </div>
                 {% endif %}
 
-                <figcaption class="galeria-titulo">
-                    {{ f.titulo }}
-                    {% if f.deporte %}<span class="galeria-flecha" aria-hidden="true">→</span>{% endif %}
-                </figcaption>
-
-                {% if f.deporte %}</a>{% endif %}
+                <figcaption class="galeria-titulo">{{ f.titulo }}</figcaption>
             </figure>
         {% endfor %}
     </div>
 
     <div class="info-acciones">
         <a class="btn" href="{{ url_for('inscripcion') }}">Inscríbete</a>
-        <a class="enlace-fuerte chico" href="{{ url_for('deportes') }}">Ver las 11 disciplinas →</a>
+        <a class="enlace-fuerte chico" href="{{ url_for('deportes') }}">Ver las {{ total_deportes }} disciplinas →</a>
     </div>
 
 </div>

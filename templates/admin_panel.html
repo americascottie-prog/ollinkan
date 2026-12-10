@@ -3,16 +3,26 @@
 
 {% block titulo %}Ollinkan - Panel de administrador{% endblock %}
 
-{# Usa la barra y el pie del sitio: en el menú salen "Anuncios", "Inscritos" y "Cerrar sesión" #}
+{# Usa la barra y el pie del sitio: en el menú salen "Panel", "Anuncios", "Inscritos" y "Cerrar sesión".
+   Secciones: anuncios, deportes, eventos, usuarios (maestros) e inscritos #}
 
 {% block contenido %}
 <div class="admin-cuerpo">
 
     <div class="admin-secciones">
 
-        <!-- Mensajes de flash() (ej. "Anuncio eliminado.") -->
+        <!-- Atajos a cada sección del panel -->
+        <nav class="admin-atajos" aria-label="Secciones del panel">
+            <a class="btn-borde" href="#anuncios">Anuncios</a>
+            <a class="btn-borde" href="#deportes">Deportes</a>
+            <a class="btn-borde" href="#eventos">Eventos</a>
+            <a class="btn-borde" href="#usuarios">Maestros</a>
+            <a class="btn-borde" href="#inscritos">Inscritos</a>
+        </nav>
+
+        <!-- Mensajes de flash() (ej. "Anuncio eliminado."); los errores salen en rosa -->
         {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
-            <p class="alerta-exito" role="status">{{ mensaje }}</p>
+            <p class="{% if categoria == 'error' %}alerta-error{% else %}alerta-exito{% endif %}" role="status">{{ mensaje }}</p>
         {% endfor %}
 
         <!-- ===== Anuncios: "Crear anuncio" a la izquierda y "Anuncios publicados" a la derecha (bocetos/9) ===== -->
@@ -116,7 +126,7 @@
 
         <!-- <dialog> para confirmar al eliminar (la abre anuncios.js) -->
         <dialog class="modal" id="modal-eliminar" aria-labelledby="modal-eliminar-titulo" aria-describedby="modal-eliminar-texto">
-            <h2 class="modal-titulo" id="modal-eliminar-titulo">¿Eliminar este anuncio?</h2>
+            <h2 class="modal-titulo" id="modal-eliminar-titulo">¿Seguro que quieres eliminarlo?</h2>
             <p class="muted" id="modal-eliminar-texto">Esta acción no se puede deshacer.</p>
             <p class="modal-anuncio" id="modal-eliminar-anuncio"></p>
             <div class="modal-botones">
@@ -124,6 +134,104 @@
                 <button class="btn peligro" type="button" id="modal-confirmar">Eliminar</button>
             </div>
         </dialog>
+
+        <!-- ===== Deportes: agregar, editar (con foto) y eliminar ===== -->
+        <section id="deportes" class="card admin-tarjeta">
+            <div class="admin-tarjeta-encabezado">
+                <div>
+                    <h2 class="admin-titulo">Deportes</h2>
+                    <p class="muted admin-subtitulo">Lo que cambies aquí se ve en toda la página.</p>
+                </div>
+                <a class="btn" href="{{ url_for('nuevo_deporte') }}">Agregar deporte</a>
+            </div>
+            <div class="admin-deportes">
+                {% for d in deportes %}
+                    <div class="admin-deporte">
+                        {% if existe_imagen(d.imagen) %}
+                            <img class="admin-deporte-foto" src="{{ url_for('static', filename='img/' + d.imagen) }}" alt="">
+                        {% else %}
+                            <div class="admin-deporte-foto relleno">Sin foto</div>
+                        {% endif %}
+                        <div class="admin-deporte-datos">
+                            <p class="anuncio-fila-titulo"><a href="{{ url_for('detalle_deporte', slug=d.slug) }}">{{ d.nombre }}</a></p>
+                            <p class="muted anuncio-fila-fecha">{{ d.categoria }}</p>
+                        </div>
+                        <div class="anuncio-fila-botones">
+                            <a class="btn-borde" href="{{ url_for('editar_deporte', slug=d.slug) }}">Editar</a>
+                            <form class="form-eliminar" method="post" action="{{ url_for('borrar_deporte', slug=d.slug) }}" data-titulo="{{ d.nombre }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn-borde peligro" type="submit">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="muted">No hay deportes. Agrega el primero.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ===== Eventos del Inicio ===== -->
+        <section id="eventos" class="admin-anuncios">
+            {% set accion_evento = url_for('crear_evento') %}
+            {% include "_form_evento.html" %}
+
+            <div class="card admin-tarjeta">
+                <h2 class="admin-titulo">Eventos</h2>
+                {% for e in eventos %}
+                    {% set ruta_eliminar = url_for('borrar_evento', id_evento=e.id) %}
+                    {% include "_evento_fila.html" %}
+                {% else %}
+                    <p class="muted">Aún no hay eventos. Crea el primero con el formulario.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ===== Usuarios: hacer maestro a una cuenta ===== -->
+        <section id="usuarios" class="card admin-tarjeta">
+            <h2 class="admin-titulo">Maestros</h2>
+            <p class="muted admin-subtitulo">Un maestro puede cambiar el horario de su deporte, publicar avisos y crear eventos. Nada más.</p>
+            <div class="tabla-scroll">
+                <table class="tabla-admin">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Permiso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                            <tr>
+                                <td class="negritas">{{ u.nombre }}</td>
+                                <td>{{ u.correo }}</td>
+                                <td>
+                                    <form class="form-rol" method="post" action="{{ url_for('cambiar_rol_usuario', id_usuario=u.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <label class="sr-only" for="rol-{{ u.id }}">Permiso de {{ u.nombre }}</label>
+                                        <select id="rol-{{ u.id }}" name="rol">
+                                            <option value="usuario" {% if u.rol != 'maestro' %}selected{% endif %}>Usuario</option>
+                                            <option value="maestro" {% if u.rol == 'maestro' %}selected{% endif %}>Maestro</option>
+                                        </select>
+                                        <label class="sr-only" for="deporte-{{ u.id }}">Deporte de {{ u.nombre }}</label>
+                                        <select id="deporte-{{ u.id }}" name="deporte">
+                                            <option value="">Deporte…</option>
+                                            {% for d in deportes %}
+                                                <option value="{{ d.slug }}" {% if u.deporte == d.slug %}selected{% endif %}>{{ d.nombre }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button class="btn-borde" type="submit">Guardar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3" class="muted">Todavía nadie ha creado una cuenta.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         <!-- ===== Inscripciones ===== -->
         <section id="inscritos" class="card admin-tarjeta">

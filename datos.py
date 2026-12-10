@@ -1,4 +1,6 @@
 # Los 11 deportes del Deportivo Tepalcates. Lo que no sabemos dice "[POR CONFIRMAR]".
+# Son los datos INICIALES: la primera vez se copian a la base de datos (tabla deportes)
+# y desde ahí el admin los puede cambiar en su panel. Cambiar esta lista ya no cambia la página.
 # slug = nombre en la dirección (/deportes/natacion); que_llevar usa iconos de static/img/iconos
 
 POR_CONFIRMAR = "[POR CONFIRMAR]"
@@ -79,6 +81,9 @@ DEPORTES = [
         "horario": POR_CONFIRMAR,
         "edades": POR_CONFIRMAR,
         "imagen": "deportes/lima-lama.jpg",
+        # Foto prestada (no es del Tepalcates): su licencia pide decir de quién es
+        "credito_foto": "Foto: sala de artes marciales del Deportivo Guelatao (CDMX), "
+                        "de Wotancito, CC BY-SA 4.0, Wikimedia Commons",
         "que_llevar": [
             {"nombre": POR_CONFIRMAR, "icono": "pregunta.svg"},
         ],
@@ -240,14 +245,6 @@ FILTROS = {
     "equipo": "En equipo",
     "individual": "Individual",
 }
-
-
-def buscar_deporte(slug):
-    """Regresa el deporte con ese slug, o None si no existe."""
-    for deporte in DEPORTES:
-        if deporte["slug"] == slug:
-            return deporte
-    return None
 
 
 # ===== Preguntas del test "Encuentra tu deporte" =====

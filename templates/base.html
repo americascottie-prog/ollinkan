@@ -38,12 +38,17 @@
 
             <!-- El resto del menú depende de quién inició sesión (session viene de /login) -->
             {% if session.get('admin') %}
-                <!-- Administrador: sus opciones llevan a las secciones del panel -->
+                <!-- Administrador: "Panel" abre el panel completo; las otras llevan a una sección -->
+                <a href="{{ url_for('admin_panel') }}" class="menu-enlace {% if request.endpoint in ['admin_panel', 'nuevo_deporte', 'editar_deporte'] %}actual{% endif %}" data-texto="menuPanel">Panel</a>
                 <a href="{{ url_for('admin_panel') }}#anuncios" class="menu-enlace" data-texto="menuAnuncios">Anuncios</a>
                 <a href="{{ url_for('admin_panel') }}#inscritos" class="menu-enlace" data-texto="menuInscritos">Inscritos</a>
                 <a href="{{ url_for('logout') }}" class="menu-enlace" data-texto="cerrarSesion">Cerrar sesión</a>
             {% else %}
                 {% if session.get('usuario_id') %}
+                    <!-- es_maestro viene de app.py (datos_para_el_menu) -->
+                    {% if es_maestro %}
+                        <a href="{{ url_for('maestro_panel') }}" class="menu-enlace {% if request.endpoint == 'maestro_panel' %}actual{% endif %}" data-texto="miPanel">Mi panel</a>
+                    {% endif %}
                     <a href="{{ url_for('mis_inscripciones') }}" class="menu-enlace {% if request.endpoint == 'mis_inscripciones' %}actual{% endif %}" data-texto="misInscripciones">Mis inscripciones</a>
                     <a href="{{ url_for('logout') }}" class="menu-enlace" data-texto="cerrarSesion">Cerrar sesión</a>
                 {% else %}
