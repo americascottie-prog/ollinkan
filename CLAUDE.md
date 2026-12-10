@@ -54,8 +54,8 @@ del Deportivo Tepalcates (Chimalhuacán, Estado de México) como prevención de 
 | 5 · Avisos | `/avisos` | Anuncios reales de la tabla `anuncios`, del más reciente al más antiguo. Pedido del usuario: filtro por tipo (`?tipo=`) y páginas de 10 (`?pagina=`). Cada aviso tiene su página `/avisos/<id>`; al publicar uno, el coach llega ahí con la animación "¡Anuncio publicado!". |
 | 6 · Encuentra tu deporte | `/tu-deporte` | Mínimo 10 preguntas con opciones; el resultado se calcula en Flask y se muestra en un máximo de 4 tarjetas animadas (pedido del usuario; difiere del boceto a propósito). |
 | 7 · Requisitos de Natación | requisitos de un deporte | Menú marca "Deportes". |
-| 8 · Acceso administrador | `/admin/login` | Sin barra superior ni pie. |
-| 9 · Panel de administrador | panel del admin | Barra propia ("Administrador", "Hola, Coach", "Cerrar sesión"), sin pie. Sección `#anuncios`: "Crear anuncio" a la izquierda y "Anuncios publicados" (Editar/Eliminar) a la derecha. |
+| 8 · Acceso administrador | `/login` y `/registro` | Pedido del usuario: un solo login para todos (la gente con su correo, el admin con su usuario) y "Crear cuenta" con el mismo diseño. Sin barra superior ni pie. |
+| 9 · Panel de administrador | panel del admin | Pedido del usuario: usa la barra y el pie del sitio (ya no tiene barra ni menú lateral propios); en el menú, el admin ve "Anuncios", "Inscritos" y "Cerrar sesión". Sección `#anuncios`: "Crear anuncio" a la izquierda y "Anuncios publicados" (Editar/Eliminar) a la derecha. |
 | (sin boceto) · Tarjetas del Inicio | `/salud`, `/salud-mental`, `/prevencion` (plantilla `info.html`); `/comunidad`, `/tepalcates` (plantilla `galeria.html`) | Pedido del usuario. Cada una usa el color de su tarjeta. Texto, datos y fuentes en `contenido.py`: solo datos de estudios y encuestas reales, cada uno con su número de fuente. Las fotos que faltan se ven como `.relleno` con el nombre exacto del archivo. |
 
 - Ya no hay página de bienvenida (se quitó a pedido del usuario): `/` abre el Inicio directo.
@@ -97,6 +97,12 @@ Natación, Atletismo (individual); Básquetbol, Fútbol, Voleibol, Tocho bandera
   (`generate_password_hash`). Las rutas del panel llevan `@login_requerido`
   (en `app.py`), que revisa `session["admin"]`. `SECRET_KEY`, `ADMIN_USUARIO`
   y `ADMIN_PASSWORD` vienen de variables de entorno con valores de desarrollo.
+- Cuentas (pedido del usuario): tabla `usuarios` (nombre, correo único, contraseña
+  cifrada). Para inscribirse hay que tener cuenta (`@cuenta_requerida`, revisa
+  `session["usuario_id"]`); la inscripción guarda `id_usuario` y sale en
+  `/mis-inscripciones`. `/login` sirve para todos: primero busca al admin por usuario y
+  luego la cuenta por correo. Después de entrar regresa solo a las páginas de
+  `PAGINAS_DESPUES_DE_ENTRAR`. El menú de `base.html` cambia según la sesión.
 - Panel `/admin`: secciones `#anuncios` y `#inscritos` en una sola página.
 - Anuncios: tabla `anuncios` (id, titulo 3-80, mensaje 10-400, tipo, fecha
   "AAAA-MM-DD", creado_en automático). Solo 4 tipos: "Cambio de horario",

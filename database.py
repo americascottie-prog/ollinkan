@@ -37,7 +37,24 @@ def crear_tablas():
             disciplina     TEXT    NOT NULL,
             horario        TEXT,
             tutor          TEXT,
-            fecha_registro TEXT    NOT NULL
+            fecha_registro TEXT    NOT NULL,
+            id_usuario     INTEGER
+        )
+    """)
+    # Las bases de antes no tienen la columna id_usuario: se la agregamos sin borrar nada
+    columnas = []
+    for fila in conexion.execute("PRAGMA table_info(inscripciones)"):
+        columnas.append(fila["name"])
+    if "id_usuario" not in columnas:
+        conexion.execute("ALTER TABLE inscripciones ADD COLUMN id_usuario INTEGER")
+    # Cuentas de las personas que se inscriben (la contraseña también va cifrada)
+    conexion.execute("""
+        CREATE TABLE IF NOT EXISTS usuarios (
+            id            INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre        TEXT    NOT NULL,
+            correo        TEXT    NOT NULL UNIQUE,
+            password_hash TEXT    NOT NULL,
+            creado_en     TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
         )
     """)
     # Tabla de administradores. La contraseña NO se guarda tal cual:
@@ -89,8 +106,9 @@ def buscar_administrador(usuario):
     return fila
 
 
-def guardar_inscripcion(nombre, edad, telefono, correo, disciplina, horario, tutor):
-    """Guarda una inscripción nueva con la fecha y hora de este momento."""
+def guardar_inscripcion(nombre, edad, telefono, correo, disciplina, horario, tutor, id_usuario):
+    """Guarda una inscripción nueva con la fecha y hora de este momento.
+    id_usuario es la cuenta de la persona que se inscribe."""
     fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     conexion = conectar()
@@ -99,13 +117,50 @@ def guardar_inscripcion(nombre, edad, telefono, correo, disciplina, horario, tut
     conexion.execute(
         """
         INSERT INTO inscripciones
-            (nombre, edad, telefono, correo, disciplina, horario, tutor, fecha_registro)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            (nombre, edad, telefono, correo, disciplina, horario, tutor, fecha_registro, id_usuario)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (nombre, edad, telefono, correo, disciplina, horario, tutor, fecha),
+        (nombre, edad, telefono, correo, disciplina, horario, tutor, fecha, id_usuario),
     )
     conexion.commit()   # commit confirma el cambio; sin esto no se guarda
     conexion.close()
+
+
+def inscripciones_de_usuario(id_usuario):
+    """Regresa las inscripciones de una cuenta, de la más nueva a la más vieja."""
+    conexion = conectar()
+    filas = conexion.execute(
+        "SELECT * FROM inscripciones WHERE id_usuario = ? ORDER BY id DESC",
+        (id_usuario,),
+    ).fetchall()
+    conexion.close()
+    return filas
+
+
+# ===== Cuentas de usuario =====
+
+def crear_usuario(nombre, correo, password):
+    """Guarda una cuenta nueva con la contraseña cifrada y regresa su id."""
+    conexion = conectar()
+    cursor = conexion.execute(
+        "INSERT INTO usuarios (nombre, correo, password_hash) VALUES (?, ?, ?)",
+        (nombre, correo, generate_password_hash(password)),
+    )
+    conexion.commit()
+    id_nuevo = cursor.lastrowid
+    conexion.close()
+    return id_nuevo
+
+
+def buscar_usuario(correo):
+    """Regresa la cuenta con ese correo, o None si no existe."""
+    conexion = conectar()
+    fila = conexion.execute(
+        "SELECT * FROM usuarios WHERE correo = ?",
+        (correo,),
+    ).fetchone()
+    conexion.close()
+    return fila
 
 
 # ===== Anuncios =====

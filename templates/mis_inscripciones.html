@@ -1,0 +1,33 @@
+{# Mis inscripciones: los deportes a los que se inscribió la persona con su cuenta (sin boceto) #}
+{% extends "base.html" %}
+
+{% block titulo %}Ollinkan - Mis inscripciones{% endblock %}
+
+{% block contenido %}
+<div class="contenedor">
+    <div class="card tarjeta-formulario">
+
+        <h1 class="titulo-pagina mediano">Mis <span class="rosa">inscripciones</span></h1>
+        <p class="subtitulo-pagina chico">Hola, {{ session['usuario_nombre'] }}. Estos son los deportes a los que te inscribiste.</p>
+
+        {% if inscripciones %}
+            <ul class="mis-inscripciones">
+                {% for i in inscripciones %}
+                    <li class="mi-inscripcion">
+                        <strong>{{ i.disciplina }}</strong>
+                        <!-- fecha_registro es "AAAA-MM-DD HH:MM:SS"; [:10] toma solo la fecha -->
+                        <span class="muted">{{ i.horario }} · {{ i.fecha_registro[:10]|fecha_es }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="confirmacion-texto">Todavía no te inscribes a ningún deporte.</p>
+        {% endif %}
+
+        <div class="confirmacion-acciones">
+            <a class="btn" href="{{ url_for('inscripcion') }}">Inscribirme a un deporte</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

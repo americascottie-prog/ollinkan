@@ -11,11 +11,16 @@ const textos = {
         tuDeporte: "Tu deporte",
         avisos: "Avisos",
         inscribete: "Inscríbete",
+        // Según quién inició sesión (el pie también usa iniciarSesion y cerrarSesion)
+        iniciarSesion: "Iniciar sesión",
+        cerrarSesion: "Cerrar sesión",
+        misInscripciones: "Mis inscripciones",
+        menuAnuncios: "Anuncios",
+        menuInscritos: "Inscritos",
 
         // Pie de página (base.html)
         pieLema: "Juntos por una comunidad más fuerte",
         pieHorario: "Abierto de lunes a viernes y sábados",
-        pieAdmin: "Acceso administrador",
 
         // Inicio: portada (index.html)
         tituloMuevete: "Muévete",
@@ -76,11 +81,16 @@ const textos = {
         tuDeporte: "Your sport",
         avisos: "News",
         inscribete: "Sign up",
+        // Según quién inició sesión (el pie también usa iniciarSesion y cerrarSesion)
+        iniciarSesion: "Log in",
+        cerrarSesion: "Log out",
+        misInscripciones: "My sign-ups",
+        menuAnuncios: "Announcements",
+        menuInscritos: "Sign-ups",
 
         // Pie de página
         pieLema: "Together for a stronger community",
         pieHorario: "Open Monday to Friday and Saturdays",
-        pieAdmin: "Admin access",
 
         // Inicio: portada
         tituloMuevete: "Move",

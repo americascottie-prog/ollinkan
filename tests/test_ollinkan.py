@@ -67,13 +67,23 @@ class PruebaBase(unittest.TestCase):
         return encontrado.group(1)
 
     def iniciar_sesion(self):
-        """Entra al panel con el usuario de desarrollo."""
-        respuesta = self.cliente.post("/admin/login", data={
-            "csrf_token": self.token("/admin/login"),
-            "usuario": "coach",
+        """Entra como administrador con el usuario de desarrollo (por el mismo /login)."""
+        respuesta = self.cliente.post("/login", data={
+            "csrf_token": self.token("/login"),
+            "correo": "coach",
             "password": "tepalcates2026",
         })
         self.assertEqual(respuesta.status_code, 302)
+
+    def registrar(self, correo="ana@correo.com", password="contrasena123", url="/registro"):
+        """Crea una cuenta de prueba; al crearla ya queda con la sesión iniciada."""
+        return self.cliente.post(url, data={
+            "csrf_token": self.token("/registro"),
+            "nombre": "Ana López",
+            "correo": correo,
+            "password": password,
+            "confirmar": password,
+        })
 
     def html(self, url):
         return self.cliente.get(url).get_data(as_text=True)
@@ -87,8 +97,8 @@ class PruebasPaginas(PruebaBase):
 
     def test_paginas_publicas_abren(self):
         for url in ["/", "/deportes", "/deportes/natacion", "/deportes/natacion/requisitos",
-                    "/tu-deporte", "/inscripcion", "/avisos", "/salud", "/salud-mental",
-                    "/prevencion", "/comunidad", "/tepalcates", "/admin/login"]:
+                    "/tu-deporte", "/avisos", "/salud", "/salud-mental",
+                    "/prevencion", "/comunidad", "/tepalcates", "/login", "/registro"]:
             with self.subTest(url=url):
                 self.assertEqual(self.cliente.get(url).status_code, 200)
 
@@ -145,6 +155,10 @@ class PruebasEncuesta(PruebaBase):
 
 class PruebasInscripcion(PruebaBase):
 
+    def setUp(self):
+        super().setUp()
+        self.registrar()   # para inscribirse hay que tener cuenta
+
     def datos_validos(self):
         return {"csrf_token": self.token("/inscripcion"), "nombre": "Ana López", "edad": "20",
                 "telefono": "5512345678", "correo": "", "disciplina": "natacion",
@@ -155,6 +169,16 @@ class PruebasInscripcion(PruebaBase):
         self.assertEqual(respuesta.status_code, 302)
         self.assertIn("/inscripcion/lista", respuesta.location)
         self.assertEqual(len(database.obtener_inscripciones()), 1)
+
+    def test_la_inscripcion_sale_en_mis_inscripciones(self):
+        self.cliente.post("/inscripcion", data=self.datos_validos())
+        html = self.html("/mis-inscripciones")
+        self.assertIn("Natación", html)
+
+    def test_el_formulario_ya_trae_nombre_y_correo(self):
+        html = self.html("/inscripcion")
+        self.assertIn('value="Ana López"', html)
+        self.assertIn('value="ana@correo.com"', html)
 
     def test_campos_vacios_no_se_guardan(self):
         datos = self.datos_validos()
@@ -181,33 +205,96 @@ class PruebasInscripcion(PruebaBase):
 
 
 # ==========================================
-# 4. Seguridad: CSRF y acceso del administrador
+# 4. Cuentas: registro e inicio de sesión
+# ==========================================
+
+class PruebasCuentas(PruebaBase):
+
+    def test_sin_cuenta_la_inscripcion_manda_al_login(self):
+        respuesta = self.cliente.get("/inscripcion?deporte=box")
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn("/login", respuesta.location)
+        self.assertIn("siguiente=inscripcion", respuesta.location)
+
+    def test_registro_crea_la_cuenta_y_entra(self):
+        respuesta = self.registrar()
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIsNotNone(database.buscar_usuario("ana@correo.com"))
+        self.assertIn("Mis inscripciones", self.html("/"))
+
+    def test_la_contrasena_se_guarda_cifrada(self):
+        self.registrar()
+        usuario = database.buscar_usuario("ana@correo.com")
+        self.assertNotEqual(usuario["password_hash"], "contrasena123")
+
+    def test_correo_repetido_no_se_registra(self):
+        self.registrar()
+        self.cliente.get("/logout")
+        html = self.registrar().get_data(as_text=True)
+        self.assertIn("Ya hay una cuenta con ese correo.", html)
+
+    def test_contrasena_corta_no_se_registra(self):
+        html = self.registrar(password="corta").get_data(as_text=True)
+        self.assertIn("al menos 8 caracteres", html)
+        self.assertIsNone(database.buscar_usuario("ana@correo.com"))
+
+    def test_iniciar_sesion_con_correo(self):
+        self.registrar()
+        self.cliente.get("/logout")
+        respuesta = self.cliente.post("/login", data={
+            "csrf_token": self.token("/login"), "correo": "ANA@correo.com", "password": "contrasena123",
+        })
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(self.cliente.get("/mis-inscripciones").status_code, 200)
+
+    def test_despues_de_entrar_regresa_a_la_inscripcion(self):
+        respuesta = self.registrar(url="/registro?siguiente=inscripcion&deporte=box")
+        self.assertIn("/inscripcion?deporte=box", respuesta.location)
+
+    def test_no_regresa_a_paginas_de_fuera(self):
+        respuesta = self.registrar(url="/registro?siguiente=https://otra-pagina.com")
+        self.assertTrue(respuesta.location.endswith("/"))
+
+    def test_el_admin_ve_sus_opciones_en_el_menu(self):
+        self.assertNotIn("Inscritos", self.html("/"))
+        self.iniciar_sesion()
+        html = self.html("/")
+        self.assertIn("Anuncios", html)
+        self.assertIn("Inscritos", html)
+
+
+# ==========================================
+# 5. Seguridad: CSRF y acceso del administrador
 # ==========================================
 
 class PruebasSeguridad(PruebaBase):
 
     def test_formulario_sin_codigo_csrf_se_rechaza(self):
-        respuesta = self.cliente.post("/admin/login", data={"usuario": "coach", "password": "tepalcates2026"})
+        respuesta = self.cliente.post("/login", data={"correo": "coach", "password": "tepalcates2026"})
         self.assertEqual(respuesta.status_code, 400)
         self.assertIn("Formulario no válido", respuesta.get_data(as_text=True))
 
     def test_contrasena_incorrecta(self):
-        html = self.cliente.post("/admin/login", data={
-            "csrf_token": self.token("/admin/login"), "usuario": "coach", "password": "otra",
+        html = self.cliente.post("/login", data={
+            "csrf_token": self.token("/login"), "correo": "coach", "password": "otra",
         }).get_data(as_text=True)
-        self.assertIn("Usuario o contraseña incorrectos.", html)
+        self.assertIn("Correo o contraseña incorrectos.", html)
+
+    def test_una_cuenta_normal_no_entra_al_panel(self):
+        self.registrar()
+        self.assertIn("/login", self.cliente.get("/admin").location)
 
     def test_sin_sesion_el_panel_manda_al_login(self):
         for url in ["/admin", "/admin/anuncios/1/editar"]:
             with self.subTest(url=url):
                 respuesta = self.cliente.get(url)
                 self.assertEqual(respuesta.status_code, 302)
-                self.assertIn("/admin/login", respuesta.location)
+                self.assertIn("/login", respuesta.location)
 
     def test_sin_sesion_no_se_puede_crear_anuncio(self):
-        datos = dict(ANUNCIO_VALIDO, csrf_token=self.token("/admin/login"))
+        datos = dict(ANUNCIO_VALIDO, csrf_token=self.token("/login"))
         respuesta = self.cliente.post("/admin/anuncios/crear", data=datos)
-        self.assertIn("/admin/login", respuesta.location)
+        self.assertIn("/login", respuesta.location)
         self.assertEqual(database.contar_anuncios(), 0)
 
     def test_la_sesion_continua_entre_paginas(self):
@@ -217,12 +304,12 @@ class PruebasSeguridad(PruebaBase):
 
     def test_cerrar_sesion(self):
         self.iniciar_sesion()
-        self.cliente.get("/admin/logout")
-        self.assertIn("/admin/login", self.cliente.get("/admin").location)
+        self.cliente.get("/logout")
+        self.assertIn("/login", self.cliente.get("/admin").location)
 
 
 # ==========================================
-# 5. Anuncios: CRUD (crear, leer, editar y eliminar)
+# 6. Anuncios: CRUD (crear, leer, editar y eliminar)
 # ==========================================
 
 class PruebasAnuncios(PruebaBase):

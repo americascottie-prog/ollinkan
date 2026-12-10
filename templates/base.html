@@ -35,8 +35,23 @@
             <a href="{{ url_for('deportes') }}" class="menu-enlace {% if request.endpoint in ['deportes', 'detalle_deporte', 'requisitos_deporte'] %}actual{% endif %}" data-texto="deportes">Deportes</a>
             <a href="{{ url_for('tu_deporte') }}" class="menu-enlace {% if request.endpoint == 'tu_deporte' %}actual{% endif %}" data-texto="tuDeporte">Tu deporte</a>
             <a href="{{ url_for('avisos') }}" class="menu-enlace {% if request.endpoint == 'avisos' %}actual{% endif %}" data-texto="avisos">Avisos</a>
-            <!-- En la página de inscripción (y su confirmación) el botón lleva un aro blanco -->
-            <a href="{{ url_for('inscripcion') }}" class="btn {% if request.endpoint in ['inscripcion', 'inscripcion_lista'] %}actual{% endif %}" data-texto="inscribete">Inscríbete</a>
+
+            <!-- El resto del menú depende de quién inició sesión (session viene de /login) -->
+            {% if session.get('admin') %}
+                <!-- Administrador: sus opciones llevan a las secciones del panel -->
+                <a href="{{ url_for('admin_panel') }}#anuncios" class="menu-enlace" data-texto="menuAnuncios">Anuncios</a>
+                <a href="{{ url_for('admin_panel') }}#inscritos" class="menu-enlace" data-texto="menuInscritos">Inscritos</a>
+                <a href="{{ url_for('logout') }}" class="menu-enlace" data-texto="cerrarSesion">Cerrar sesión</a>
+            {% else %}
+                {% if session.get('usuario_id') %}
+                    <a href="{{ url_for('mis_inscripciones') }}" class="menu-enlace {% if request.endpoint == 'mis_inscripciones' %}actual{% endif %}" data-texto="misInscripciones">Mis inscripciones</a>
+                    <a href="{{ url_for('logout') }}" class="menu-enlace" data-texto="cerrarSesion">Cerrar sesión</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="menu-enlace" data-texto="iniciarSesion">Iniciar sesión</a>
+                {% endif %}
+                <!-- En la página de inscripción (y su confirmación) el botón lleva un aro blanco -->
+                <a href="{{ url_for('inscripcion') }}" class="btn {% if request.endpoint in ['inscripcion', 'inscripcion_lista'] %}actual{% endif %}" data-texto="inscribete">Inscríbete</a>
+            {% endif %}
 
             <!-- Botón de idioma (static/js/idiomas.js); aria-pressed marca el activo -->
             <div class="idioma" role="group" aria-label="Idioma">
@@ -68,7 +83,11 @@
             <p class="pie-horario" data-texto="pieHorario">Abierto de lunes a viernes y sábados</p>
         {% endif %}
 
-        <a class="pie-admin" href="{{ url_for('admin_login') }}" data-texto="pieAdmin">Acceso administrador</a>
+        {% if session.get('admin') or session.get('usuario_id') %}
+            <a class="pie-admin" href="{{ url_for('logout') }}" data-texto="cerrarSesion">Cerrar sesión</a>
+        {% else %}
+            <a class="pie-admin" href="{{ url_for('login') }}" data-texto="iniciarSesion">Iniciar sesión</a>
+        {% endif %}
     </footer>
     {% endblock %}
 

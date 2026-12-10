@@ -3,34 +3,10 @@
 
 {% block titulo %}Ollinkan - Panel de administrador{% endblock %}
 
-{# Barra superior propia del panel (reemplaza la del sitio) #}
-{% block barra %}
-<header class="barra admin-barra">
-    <div class="marca">
-        <img class="logo admin-logo" src="{{ url_for('static', filename='img/logo-icono.png') }}" alt="Logo de Ollinkan">
-        <span class="disp admin-nombre">Ollinkan</span>
-        <span class="etiqueta">Administrador</span>
-    </div>
-    <div class="admin-usuario">
-        <!-- session["admin"] es el usuario que inició sesión; capitalize pone la primera letra en mayúscula -->
-        <span>Hola, <strong>{{ session['admin']|capitalize }}</strong></span>
-        <a class="enlace-fuerte chico" href="{{ url_for('admin_logout') }}">Cerrar sesión</a>
-    </div>
-</header>
-{% endblock %}
-
-{# El panel no lleva pie de página #}
-{% block pie %}{% endblock %}
+{# Usa la barra y el pie del sitio: en el menú salen "Anuncios", "Inscritos" y "Cerrar sesión" #}
 
 {% block contenido %}
 <div class="admin-cuerpo">
-
-    <!-- Menú lateral: los enlaces con # saltan a una sección de esta misma página -->
-    <nav class="card admin-menu">
-        <a href="#anuncios" class="admin-menu-enlace enlace-anuncios">Anuncios</a>
-        <a href="#inscritos" class="admin-menu-enlace enlace-inscritos">Inscripciones</a>
-        <a href="{{ url_for('inicio') }}" class="admin-menu-enlace">Ver sitio público</a>
-    </nav>
 
     <div class="admin-secciones">
 

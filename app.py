@@ -29,6 +29,7 @@ from contenido import (PAGINA_SALUD, PAGINA_MENTE, PAGINA_PREVENCION,
 # Las funciones de la base de datos están en database.py
 from database import (crear_tablas, guardar_inscripcion, crear_administrador_inicial,
                       buscar_administrador, obtener_inscripciones,
+                      crear_usuario, buscar_usuario, inscripciones_de_usuario,
                       guardar_anuncio, obtener_anuncios, contar_anuncios,
                       buscar_anuncio, actualizar_anuncio, eliminar_anuncio)
 
@@ -353,6 +354,145 @@ def aviso_detalle(id_anuncio):
     return render_template("aviso_detalle.html", anuncio=anuncio, recien_publicado=recien_publicado)
 
 
+# ===== Cuentas: registro, inicio y cierre de sesión =====
+# Hay dos tipos de cuenta y las dos entran por /login:
+#   - la gente que se inscribe (tabla usuarios): entra con su correo -> session["usuario_id"]
+#   - el administrador (tabla administradores): entra con su usuario -> session["admin"]
+
+def login_requerido(funcion):
+    """Decorador @login_requerido: solo deja pasar al administrador."""
+    @wraps(funcion)   # conserva el nombre de la ruta original (lo necesita url_for)
+    def envoltura(*args, **kwargs):
+        if "admin" not in session:
+            return redirect(url_for("login"))
+        return funcion(*args, **kwargs)
+    return envoltura
+
+
+def cuenta_requerida(funcion):
+    """Decorador @cuenta_requerida: solo deja pasar a quien tiene cuenta e inició sesión.
+    Si no, lo manda a /login y le dice a qué página regresar después."""
+    @wraps(funcion)
+    def envoltura(*args, **kwargs):
+        if "usuario_id" not in session:
+            flash("Inicia sesión o regístrate para continuar.", "error")
+            return redirect(url_for("login", siguiente=request.endpoint,
+                                    deporte=request.args.get("deporte")))
+        return funcion(*args, **kwargs)
+    return envoltura
+
+
+# Páginas a las que se puede regresar después de entrar (solo estas, por seguridad)
+PAGINAS_DESPUES_DE_ENTRAR = ["inscripcion", "mis_inscripciones"]
+
+
+def entrar_como_usuario(usuario):
+    """Guarda en la sesión quién entró (después de registrarse o de iniciar sesión)."""
+    session.clear()
+    session["usuario_id"] = usuario["id"]
+    session["usuario_nombre"] = usuario["nombre"]
+    session["usuario_correo"] = usuario["correo"]
+
+
+def ir_despues_de_entrar():
+    """Regresa a la página que pidió la cuenta (ej. la inscripción) o al Inicio."""
+    siguiente = request.args.get("siguiente", "")
+    if siguiente in PAGINAS_DESPUES_DE_ENTRAR:
+        return redirect(url_for(siguiente, deporte=request.args.get("deporte")))
+    return redirect(url_for("inicio"))
+
+
+def validar_registro(datos):
+    """Revisa el formulario de registro y regresa una lista de errores (vacía = todo bien)."""
+    errores = []
+    if len(datos["nombre"]) < 3 or len(datos["nombre"]) > 100:
+        errores.append("Escribe tu nombre completo (de 3 a 100 letras).")
+    if "@" not in datos["correo"] or len(datos["correo"]) > 100:
+        errores.append("Revisa tu correo electrónico.")
+    elif buscar_usuario(datos["correo"]) is not None:
+        errores.append("Ya hay una cuenta con ese correo. Inicia sesión.")
+    if len(datos["password"]) < 8:
+        errores.append("La contraseña debe tener al menos 8 caracteres.")
+    if datos["password"] != datos["confirmar"]:
+        errores.append("Las dos contraseñas no son iguales.")
+    return errores
+
+
+@app.route("/registro", methods=["GET", "POST"])
+def registro():
+    datos = {"nombre": "", "correo": "", "password": "", "confirmar": ""}
+
+    if request.method == "POST":
+        datos["nombre"] = request.form.get("nombre", "").strip()
+        # El correo se guarda en minúsculas: "Ana@Correo.com" y "ana@correo.com" son el mismo
+        datos["correo"] = request.form.get("correo", "").strip().lower()
+        datos["password"] = request.form.get("password", "")
+        datos["confirmar"] = request.form.get("confirmar", "")
+
+        errores = validar_registro(datos)
+        if len(errores) > 0:
+            for error in errores:
+                flash(error, "error")
+        else:
+            crear_usuario(datos["nombre"], datos["correo"], datos["password"])
+            # Recién registrado: ya entra con su cuenta
+            entrar_como_usuario(buscar_usuario(datos["correo"]))
+            return ir_despues_de_entrar()
+
+    # La contraseña nunca se vuelve a mandar a la página
+    return render_template("registro.html", nombre=datos["nombre"], correo=datos["correo"])
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    # Si ya inició sesión, no tiene caso volver a entrar
+    if "admin" in session:
+        return redirect(url_for("admin_panel"))
+    if "usuario_id" in session:
+        return redirect(url_for("inicio"))
+
+    error = ""
+    correo = ""
+
+    if request.method == "POST":
+        # .lower(): "Coach" y "coach" son el mismo. La contraseña NO se cambia.
+        correo = request.form.get("correo", "").strip().lower()
+        password = request.form.get("password", "")
+
+        # 1. ¿Es el administrador? (entra con su usuario, ej. "coach")
+        admin = buscar_administrador(correo)
+        # check_password_hash cifra la contraseña escrita y la compara con el hash guardado
+        if admin is not None and check_password_hash(admin["password_hash"], password):
+            session.clear()
+            session["admin"] = admin["usuario"]
+            return redirect(url_for("admin_panel"))
+
+        # 2. ¿Es alguien con cuenta? (entra con su correo)
+        usuario = buscar_usuario(correo)
+        if usuario is not None and check_password_hash(usuario["password_hash"], password):
+            entrar_como_usuario(usuario)
+            return ir_despues_de_entrar()
+
+        # Mismo mensaje si falla el correo o la contraseña:
+        # así no le decimos a un intruso cuál de los dos existe
+        error = "Correo o contraseña incorrectos."
+
+    return render_template("login.html", error=error, correo=correo)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()   # borra todo lo guardado en la sesión
+    return redirect(url_for("inicio"))
+
+
+@app.route("/mis-inscripciones")
+@cuenta_requerida
+def mis_inscripciones():
+    filas = inscripciones_de_usuario(session["usuario_id"])
+    return render_template("mis_inscripciones.html", inscripciones=filas)
+
+
 # ===== Inscripción =====
 
 HORARIOS = ["Lunes a viernes", "Sábados"]
@@ -404,14 +544,15 @@ def validar_inscripcion(datos):
 
 
 @app.route("/inscripcion", methods=["GET", "POST"])
+@cuenta_requerida
 def inscripcion():
-    # Valores iniciales del formulario.
+    # Valores iniciales del formulario: nombre y correo salen de su cuenta.
     # Si viene ?deporte=natacion en la dirección, esa disciplina queda elegida.
     datos = {
-        "nombre": "",
+        "nombre": session["usuario_nombre"],
         "edad": "",
         "telefono": "",
-        "correo": "",
+        "correo": session["usuario_correo"],
         "disciplina": request.args.get("deporte", ""),
         "horario": "Lunes a viernes",
         "tutor": "",
@@ -442,6 +583,7 @@ def inscripcion():
                 deporte["nombre"],
                 datos["horario"],
                 datos["tutor"],
+                session["usuario_id"],   # la inscripción queda en su cuenta
             )
             # Redirigimos a la confirmación. Así, si la persona recarga
             # la página, no se vuelve a enviar la inscripción.
@@ -460,51 +602,6 @@ def inscripcion_lista():
 
 
 # ===== Administrador =====
-
-def login_requerido(funcion):
-    """Decorador @login_requerido: sin sesión iniciada, manda a la página de acceso."""
-    @wraps(funcion)   # conserva el nombre de la ruta original (lo necesita url_for)
-    def envoltura(*args, **kwargs):
-        if "admin" not in session:
-            return redirect(url_for("admin_login"))
-        return funcion(*args, **kwargs)
-    return envoltura
-
-
-@app.route("/admin/login", methods=["GET", "POST"])
-def admin_login():
-    # Si ya inició sesión, lo mandamos directo al panel
-    if "admin" in session:
-        return redirect(url_for("admin_panel"))
-
-    error = ""
-    usuario = ""
-
-    if request.method == "POST":
-        # .lower() pasa el usuario a minúsculas: "Coach" y "coach" son el mismo.
-        # La contraseña NO se cambia: ahí sí importan las mayúsculas.
-        usuario = request.form.get("usuario", "").strip().lower()
-        password = request.form.get("password", "")
-
-        admin = buscar_administrador(usuario)
-        # check_password_hash cifra la contraseña escrita y la compara con el hash guardado
-        if admin is not None and check_password_hash(admin["password_hash"], password):
-            session.clear()
-            session["admin"] = admin["usuario"]   # guardamos quién inició sesión
-            return redirect(url_for("admin_panel"))
-
-        # Mismo mensaje si falla el usuario o la contraseña:
-        # así no le decimos a un intruso cuál de los dos existe
-        error = "Usuario o contraseña incorrectos."
-
-    return render_template("admin_login.html", error=error, usuario=usuario)
-
-
-@app.route("/admin/logout")
-def admin_logout():
-    session.clear()   # borra todo lo guardado en la sesión
-    return redirect(url_for("admin_login"))
-
 
 # ---------- Anuncios del panel ----------
 

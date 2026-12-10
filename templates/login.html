@@ -1,7 +1,7 @@
-{# Acceso del administrador: copia de bocetos/8 · Acceso administrador #}
+{# Iniciar sesión: basada en bocetos/8. Aquí entran la gente con cuenta (correo) y el administrador (usuario) #}
 {% extends "base.html" %}
 
-{% block titulo %}Ollinkan - Acceso administrador{% endblock %}
+{% block titulo %}Ollinkan - Iniciar sesión{% endblock %}
 
 {# Esta página no lleva barra superior ni pie: dejamos los bloques vacíos #}
 {% block barra %}{% endblock %}
@@ -12,16 +12,22 @@
     <div class="card login-tarjeta">
 
         <img class="login-logo" src="{{ url_for('static', filename='img/logo-icono.png') }}" alt="Logo de Ollinkan">
-        <h1 class="login-titulo">Acceso<br>administrador</h1>
-        <p class="login-texto muted">Solo para el personal del Deportivo Tepalcates.</p>
+        <h1 class="login-titulo">Iniciar<br>sesión</h1>
+        <p class="login-texto muted">Entra con tu correo. El personal del deportivo entra con su usuario.</p>
 
-        <form method="post" action="{{ url_for('admin_login') }}">
+        <!-- Mensajes de flash() (ej. "Inicia sesión o regístrate para continuar.") -->
+        {% for mensaje in get_flashed_messages() %}
+            <p class="alerta-login" role="status">{{ mensaje }}</p>
+        {% endfor %}
+
+        <!-- siguiente y deporte dicen a qué página regresar después de entrar -->
+        <form method="post" action="{{ url_for('login', siguiente=request.args.get('siguiente'), deporte=request.args.get('deporte')) }}">
             <!-- Código CSRF escondido: sin él, Flask-WTF rechaza el formulario -->
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="campo">
-                <label for="usuario">Usuario</label>
+                <label for="correo">Correo (o usuario)</label>
                 <!-- autocapitalize="none": el celular no pone mayúscula a la primera letra -->
-                <input id="usuario" name="usuario" type="text" value="{{ usuario }}" autocomplete="username" autocapitalize="none" required>
+                <input id="correo" name="correo" type="text" value="{{ correo }}" autocomplete="username" autocapitalize="none" required>
             </div>
             <div class="campo">
                 <label for="password">Contraseña</label>
@@ -35,6 +41,9 @@
             <button class="btn btn-ancho" type="submit">Entrar</button>
         </form>
 
+        <p class="login-cambiar">¿No tienes cuenta?
+            <a class="enlace-fuerte chico" href="{{ url_for('registro', siguiente=request.args.get('siguiente'), deporte=request.args.get('deporte')) }}">Regístrate</a>
+        </p>
         <a class="login-volver" href="{{ url_for('inicio') }}">← Volver al sitio</a>
     </div>
 </div>

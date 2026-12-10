@@ -55,7 +55,7 @@ se ejecuta la app. Para empezar de cero, detén el servidor y borra ese archivo.
 
 ## Pruebas
 
-En la carpeta `tests/` hay 28 pruebas automáticas (con `unittest`, que ya viene
+En la carpeta `tests/` hay 40 pruebas automáticas (con `unittest`, que ya viene
 con Python). Usan una base de datos temporal, así que no cambian los datos reales.
 Para correrlas, desde la carpeta del proyecto:
 
@@ -65,7 +65,7 @@ python -m unittest -v
 
 ## Acceso de administrador
 
-Entra en <http://127.0.0.1:5000/admin/login> (también hay un enlace en el pie de página).
+Entra en <http://127.0.0.1:5000/login>, el mismo inicio de sesión de todos (también está en el menú y en el pie). Ya dentro, el menú muestra "Anuncios" e "Inscritos".
 
 - Usuario: `coach`
 - Contraseña de desarrollo: `tepalcates2026`
@@ -94,12 +94,13 @@ python app.py
 | `/prevencion` | Infografía: cómo el deporte previene adicciones (tarjeta "Previene adicciones") |
 | `/comunidad` | Fotos de los equipos (tarjeta "Conoce la comunidad") |
 | `/tepalcates` | Fotos del deportivo (tarjeta "Conoce el Tepalcates") |
-| `/inscripcion` | Formulario de inscripción |
+| `/inscripcion` | Formulario de inscripción (pide tener cuenta) |
+| `/registro` | Crear cuenta (nombre, correo y contraseña) |
+| `/login` y `/logout` | Entrar y salir (gente con cuenta y administrador) |
+| `/mis-inscripciones` | Inscripciones de la cuenta que inició sesión |
 | `/avisos` | Avisos del coach (`?tipo=Aviso` para filtrar, `?pagina=2` para la siguiente página) |
 | `/avisos/<id>` | Un solo aviso |
-| `/admin/login` y `/admin/logout` | Entrar y salir del panel |
 | `/admin` | Panel: anuncios (`#anuncios`) e inscripciones (`#inscritos`) |
-| `/admin/anuncios` | Lleva a la sección de anuncios del panel |
 | `/admin/anuncios/crear` | Publicar un anuncio (solo POST) |
 | `/admin/anuncios/<id>/editar` | Editar un anuncio (GET muestra el formulario, POST guarda) |
 | `/admin/anuncios/<id>/eliminar` | Eliminar un anuncio (solo POST) |
